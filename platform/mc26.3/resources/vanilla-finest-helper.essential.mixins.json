@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "package": "io.github.hiveko.vanillafinest.helper.mixin",
+  "plugin": "io.github.hiveko.vanillafinest.helper.MixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "folders.EssentialScreenshotFolderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

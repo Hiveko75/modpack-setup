@@ -14,7 +14,7 @@
   "environment": "client",
   "entrypoints": {
     "client": ["io.github.hiveko.vanillafinest.helper.VanillaFinestHelper"${client_extra}],
-    "preLaunch": ["io.github.hiveko.vanillafinest.helper.homefolders.HomeFolders"]${entrypoints_extra}
+    "preLaunch": ["io.github.hiveko.vanillafinest.helper.homefolders.HomeFolders"${prelaunch_extra}]${entrypoints_extra}
   },
   "mixins": [
     {
