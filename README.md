@@ -22,7 +22,7 @@ screens, and from Mod Menu's Configure button.
   Finest builds with "+opengl" or "+vf" in the version), Iris, Iris Shader Folder, Packed Packs
   (profiles), Screenshot Gallery, Litematica, Flashback (Settings), Axiom, EaseGUI (animations kept off
   this screen).
-- Texts: `assets/vanilla-finest-helper/setup/<language>.json` in the jar (English and Hungarian); a file
+- Texts: `assets/vanilla-finest-helper/setup/<language>.json` in the jar (English, Hungarian, and since 1.1.0 Russian, Ukrainian, German, French, Spanish, Brazilian Portuguese, Italian, Polish, Czech, Dutch, Turkish, Japanese, Korean, Simplified and Traditional Chinese; those fifteen not yet checked by native speakers); a file
   with the same name in `config/vanilla-finest-helper/setup/` wins per text, so the wording changes without
   a new build. `{key:<key binding id>}` (or `{key:minihud:<hotkey>}` for malilib) shows a key's current name.
 - **Welcome text:** the modpack's own, so the jar has none. The pack ships

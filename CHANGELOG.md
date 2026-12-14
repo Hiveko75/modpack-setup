@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- **Fifteen more languages for the setup screen:** Russian, Ukrainian, German, French, Spanish, Brazilian
+  Portuguese, Italian, Polish, Czech, Dutch, Turkish, Japanese, Korean, Chinese (Simplified and Traditional), the
+  same as Keycaps. Every text of the screen; the modpack's welcome text, links, shader tooltips and profile
+  descriptions stay the pack's own files. Labels on buttons were measured with the game font against the English
+  and Hungarian ones, and a few were shortened (for example "Масштаб GUI"). Not checked by native speakers yet.
+
 ## 1.0.1
 
 - **Screenshot folder without Screenshot Gallery (all versions):** the setup screen's Screenshots row also works
