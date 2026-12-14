@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - **Tweaks (all versions):** four switches in `config/vanilla-finest-helper.properties`, all on by default: keep
   the creative and recipe book searches (right click empties the field), hide your own effect particles in first
