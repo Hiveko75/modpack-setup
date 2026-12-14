@@ -29,6 +29,10 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".mixin.tweaks.") && FabricLoader.getInstance().isModLoaded("clienttweaks")) {
             return false; // Client Tweaks has the same tweaks (and would hook the same places)
         }
+        if (mixinClassName.endsWith(".mixin.flight.KeepFlyingMixin")
+                && FabricLoader.getInstance().isModLoaded("a-minor-convenience")) {
+            return false; // A Minor Convenience has the same as "Seamless creative flight"
+        }
         String key = moduleKey(mixinClassName);
         if ("flashback".equals(key) && FabricLoader.getInstance().isModLoaded("flashback-settings")) {
             return false; // Flashback Settings sets the replay folder itself

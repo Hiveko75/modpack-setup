@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "datapacks.RetiredDatapacksMixin",
+    "flight.KeepFlyingMixin",
     "folders.FlashbackMixin",
     "folders.ScreenshotFolderMixin",
     "guiscale.GuiScaleMixin",

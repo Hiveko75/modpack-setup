@@ -7,6 +7,9 @@
   person, strip logs only with Shift, and click a ghost ingredient to place its recipe (Backspace goes back; not on
   1.21.1). Off when Client Tweaks is installed. With these the packs no longer need Client Tweaks for them.
   No settings screen for them yet.
+- **Keep flying on the ground (all versions):** a fifth switch, `tweaks.keep_flying_on_ground`, on by default: in
+  creative mode touching the ground no longer ends flying. Off when A Minor Convenience is installed, which has the
+  same as "Seamless creative flight"; with this the packs no longer need that mod for it.
 
 ## 1.0.1
 

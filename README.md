@@ -89,9 +89,10 @@ which file was moved. Without the list file nothing happens.
 
 ## Tweaks (all versions)
 
-Four small gameplay tweaks, each with its own switch in `config/vanilla-finest-helper.properties` (all on unless
-set to `false`; read once at start-up). They stay off when Client Tweaks is installed, which has the same ones, so
-the two never hook the same places.
+Five small gameplay tweaks, each with its own switch in `config/vanilla-finest-helper.properties` (all on unless
+set to `false`; read once at start-up). The first four stay off when Client Tweaks is installed, which has the same
+ones, so the two never hook the same places. Keeping flying on the ground stays off when A Minor Convenience is
+installed, which has it as "Seamless creative flight".
 
 | Switch | What it does |
 |---|---|
@@ -99,6 +100,7 @@ the two never hook the same places.
 | `tweaks.hide_own_effect_particles` | Your own potion effect particles are not drawn while you look through your own eyes (first person). Others, and you in third person, still show them. |
 | `tweaks.strip_logs_only_with_shift` | An axe strips a log, wood, stem, hyphae or bamboo block only while Shift is held. Scraping and unwaxing copper are not affected. Works on servers too. |
 | `tweaks.ghost_ingredient_recipes` | When a recipe is missing ingredients, clicking a missing ("ghost") ingredient in the crafting grid places that ingredient's recipe, like clicking it in the recipe book (Shift: as many as possible). Backspace goes back. Only recipes of the open recipe book are used, and one you can craft now is preferred. Not on 1.21.1 (its recipe book has no ghost slots). |
+| `tweaks.keep_flying_on_ground` | In creative mode, touching the ground does not end flying, as in Bedrock Edition; you fly along the floor at flying speed until you double jump. Only your own player on your side is changed, so it works on servers too. |
 
 Differences between versions the code handles: Minecraft numbers the mouse buttons differently from 26.3 on (right
 is 1 before, 3 after; Backspace is 259 before, 42 after), so the game's own constants are used; up to 26.2 an axe
