@@ -1,21 +1,5 @@
 # Changelog
 
-## 1.1.0
-
-- **Tweaks (all versions):** four switches in `config/vanilla-finest-helper.properties`, all on by default: keep
-  the creative and recipe book searches (right click empties the field), hide your own effect particles in first
-  person, strip logs only with Shift, and click a ghost ingredient to place its recipe (Backspace goes back; not on
-  1.21.1). Off when Client Tweaks is installed. With these the packs no longer need Client Tweaks for them.
-  No settings screen for them yet.
-- **Keep flying on the ground (all versions):** a fifth switch, `tweaks.keep_flying_on_ground`, on by default: in
-  creative mode touching the ground no longer ends flying. Off when A Minor Convenience is installed, which has the
-  same as "Seamless creative flight"; with this the packs no longer need that mod for it.
-- **No hotbar wrap and no experimental warnings (all versions):** two more switches, on by default.
-  `tweaks.no_hotbar_wrap` stops the hotbar scroll at the first and last slot (bundles still wrap);
-  `tweaks.no_experimental_warnings` skips the warning screens about experimental settings when creating or opening a
-  world. Each is off when the mod it replaces is installed (Disable Hotbar Wrap, Yeetus Experimentus); with these the
-  packs no longer need those two mods.
-
 ## 1.0.1
 
 - **Screenshot folder without Screenshot Gallery (all versions):** the setup screen's Screenshots row also works

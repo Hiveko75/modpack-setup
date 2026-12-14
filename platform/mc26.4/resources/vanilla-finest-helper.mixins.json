@@ -5,28 +5,12 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "datapacks.RetiredDatapacksMixin",
-    "experimental.ExperimentalPacksWarningMixin",
-    "experimental.ExperimentalWorldWarningMixin",
-    "flight.KeepFlyingMixin",
     "folders.FlashbackMixin",
     "folders.ScreenshotFolderMixin",
     "guiscale.GuiScaleMixin",
-    "hotbar.HotbarNoWrapMixin",
     "packedpacks.PackedPacksProfileTooltipMixin",
     "shaderfolder.ShaderFolderDescriptionMixin",
-    "shaderfolder.ShaderFolderTooltipMixin",
-    "tweaks.AbstractRecipeBookScreenAccessor",
-    "tweaks.CreativeSearchClickMixin",
-    "tweaks.CreativeSearchKeepMixin",
-    "tweaks.GhostIngredients264Mixin",
-    "tweaks.GhostSlotAccessor",
-    "tweaks.GhostSlotsAccessor",
-    "tweaks.HoveredSlot264Invoker",
-    "tweaks.OwnEffectParticlesMixin",
-    "tweaks.RecipeBookComponentAccessor",
-    "tweaks.RecipePlace264Invoker",
-    "tweaks.RecipeSearch264Mixin",
-    "tweaks.StripLogsMixin"
+    "shaderfolder.ShaderFolderTooltipMixin"
   ],
   "injectors": {
     "defaultRequire": 1
