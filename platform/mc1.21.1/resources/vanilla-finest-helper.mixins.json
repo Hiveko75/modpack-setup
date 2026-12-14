@@ -5,10 +5,13 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "datapacks.RetiredDatapacksMixin",
+    "experimental.ExperimentalPacksWarningMixin",
+    "experimental.ExperimentalWorldWarningMixin",
     "flight.KeepFlyingMixin",
     "folders.FlashbackMixin",
     "folders.ScreenshotFolderMixin",
     "guiscale.GuiScaleMixin",
+    "hotbar.HotbarNoWrap121Mixin",
     "packedpacks.PackedPacksProfileTooltipMixin",
     "shaderfolder.ShaderFolderDescriptionMixin",
     "shaderfolder.ShaderFolderTooltipMixin",

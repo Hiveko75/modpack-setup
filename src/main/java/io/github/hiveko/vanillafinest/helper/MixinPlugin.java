@@ -33,6 +33,13 @@ public class MixinPlugin implements IMixinConfigPlugin {
                 && FabricLoader.getInstance().isModLoaded("a-minor-convenience")) {
             return false; // A Minor Convenience has the same as "Seamless creative flight"
         }
+        if (mixinClassName.contains(".mixin.hotbar.") && FabricLoader.getInstance().isModLoaded("disablehotbarwrap")) {
+            return false; // Disable Hotbar Wrap does the same
+        }
+        if (mixinClassName.contains(".mixin.experimental.")
+                && FabricLoader.getInstance().isModLoaded("yeetusexperimentus")) {
+            return false; // Yeetus Experimentus does the same
+        }
         String key = moduleKey(mixinClassName);
         if ("flashback".equals(key) && FabricLoader.getInstance().isModLoaded("flashback-settings")) {
             return false; // Flashback Settings sets the replay folder itself
