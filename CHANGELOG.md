@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Tweaks (all versions):** four switches in `config/vanilla-finest-helper.properties`, all on by default: keep
+  the creative and recipe book searches (right click empties the field), hide your own effect particles in first
+  person, strip logs only with Shift, and click a ghost ingredient to place its recipe (Backspace goes back; not on
+  1.21.1). Off when Client Tweaks is installed. With these the packs no longer need Client Tweaks for them.
+  No settings screen for them yet.
+
 ## 1.0.1
 
 - **Screenshot folder without Screenshot Gallery (all versions):** the setup screen's Screenshots row also works

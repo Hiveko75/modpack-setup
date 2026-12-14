@@ -10,7 +10,20 @@
     "guiscale.GuiScaleMixin",
     "packedpacks.PackedPacksProfileTooltipMixin",
     "shaderfolder.ShaderFolderDescriptionMixin",
-    "shaderfolder.ShaderFolderTooltipMixin"
+    "shaderfolder.ShaderFolderTooltipMixin",
+    "tweaks.AbstractRecipeBookScreenAccessor",
+    "tweaks.AxeItemAccessor",
+    "tweaks.CreativeSearchClickMixin",
+    "tweaks.CreativeSearchKeepMixin",
+    "tweaks.GhostIngredientsMixin",
+    "tweaks.GhostSlotAccessor",
+    "tweaks.GhostSlotsAccessor",
+    "tweaks.HoveredSlotAccessor",
+    "tweaks.OwnEffectParticlesMixin",
+    "tweaks.RecipeBookComponentAccessor",
+    "tweaks.RecipePlaceInvoker",
+    "tweaks.RecipeSearchMixin",
+    "tweaks.StripLogsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

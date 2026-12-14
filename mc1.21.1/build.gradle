@@ -66,7 +66,11 @@ def mc26Renames = [
     'super.onRelease(event)'                               : 'super.onRelease(event.x(), event.y())',
 ]
 def mc26Sources = tasks.register('mc26Sources', Copy) {
-    from(new File(root, 'platform/mc26/java'))
+    from(new File(root, 'platform/mc26/java')) {
+        // The tweaks for the newer recipe book and mouse events; 1.21.1 has its own in platform/mc1.21.1/java.
+        exclude 'io/github/hiveko/vanillafinest/helper/mixin/tweaks/**'
+        exclude 'io/github/hiveko/vanillafinest/helper/tweaks/GhostIngredients.java'
+    }
     into(layout.buildDirectory.dir('generated/mc26-for-1.21.1'))
     inputs.property('renames', mc26Renames.toString())
     filter { String line -> mc26Renames.inject(line) { l, e -> l.replace(e.key, e.value) } }

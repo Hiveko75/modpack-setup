@@ -87,6 +87,25 @@ Right before the game lists a world's data packs, the files named in
 `datapacks` folder into `datapacks-moved-by-vanilla-finest` in the world folder; nothing is deleted. The log says
 which file was moved. Without the list file nothing happens.
 
+## Tweaks (all versions)
+
+Four small gameplay tweaks, each with its own switch in `config/vanilla-finest-helper.properties` (all on unless
+set to `false`; read once at start-up). They stay off when Client Tweaks is installed, which has the same ones, so
+the two never hook the same places.
+
+| Switch | What it does |
+|---|---|
+| `tweaks.keep_searches` | The creative inventory's search and each recipe book's search (crafting, furnace, blast furnace, smoker) keep their text until the game closes. A right click on the search field empties it. |
+| `tweaks.hide_own_effect_particles` | Your own potion effect particles are not drawn while you look through your own eyes (first person). Others, and you in third person, still show them. |
+| `tweaks.strip_logs_only_with_shift` | An axe strips a log, wood, stem, hyphae or bamboo block only while Shift is held. Scraping and unwaxing copper are not affected. Works on servers too. |
+| `tweaks.ghost_ingredient_recipes` | When a recipe is missing ingredients, clicking a missing ("ghost") ingredient in the crafting grid places that ingredient's recipe, like clicking it in the recipe book (Shift: as many as possible). Backspace goes back. Only recipes of the open recipe book are used, and one you can craft now is preferred. Not on 1.21.1 (its recipe book has no ghost slots). |
+
+Differences between versions the code handles: Minecraft numbers the mouse buttons differently from 26.3 on (right
+is 1 before, 3 after; Backspace is 259 before, 42 after), so the game's own constants are used; up to 26.2 an axe
+is an `AxeItem` with a list of strippable blocks, from 26.3 the item's block transformer component; 26.4's recipe
+book updates its search through the field itself and finds the slot under the mouse through a slot widget, so 26.4
+has its own two mixins. The ideas come from Client Tweaks by BlayTheNinth; the code is written here on its own.
+
 ## Version check
 
 A folder is only handled when its mod is installed in a version the module was made for, listed per

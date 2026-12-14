@@ -10,7 +10,13 @@
     "guiscale.GuiScaleMixin",
     "packedpacks.PackedPacksProfileTooltipMixin",
     "shaderfolder.ShaderFolderDescriptionMixin",
-    "shaderfolder.ShaderFolderTooltipMixin"
+    "shaderfolder.ShaderFolderTooltipMixin",
+    "tweaks.AxeItemAccessor",
+    "tweaks.CreativeSearchClick121Mixin",
+    "tweaks.CreativeSearchKeepMixin",
+    "tweaks.OwnEffectParticlesMixin",
+    "tweaks.RecipeSearch121Mixin",
+    "tweaks.StripLogsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

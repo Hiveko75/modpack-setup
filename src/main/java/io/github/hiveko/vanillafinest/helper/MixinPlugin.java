@@ -26,6 +26,9 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.contains(".mixin.tweaks.") && FabricLoader.getInstance().isModLoaded("clienttweaks")) {
+            return false; // Client Tweaks has the same tweaks (and would hook the same places)
+        }
         String key = moduleKey(mixinClassName);
         if ("flashback".equals(key) && FabricLoader.getInstance().isModLoaded("flashback-settings")) {
             return false; // Flashback Settings sets the replay folder itself
