@@ -2,6 +2,9 @@
 
 ## 1.1.0
 
+- **Game words in every language:** hotbar, inventory, locator bar, Creative, Spectator, Controls and Pick Block use
+  the game's own words in each language (checked with the Vanilla Finest Translations term check). (Added on 18 Dec;
+  the 1.1.0 files were replaced.)
 - **Fifteen more languages for the setup screen:** Russian, Ukrainian, German, French, Spanish, Brazilian
   Portuguese, Italian, Polish, Czech, Dutch, Turkish, Japanese, Korean, Chinese (Simplified and Traditional), the
   same as Keycaps. Every text of the screen; the modpack's welcome text, links, shader tooltips and profile
