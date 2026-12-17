@@ -9,7 +9,7 @@
   "title.look": "Stile e shader",
   "title.ready": "Pronto per giocare",
   "welcome.missing": "## Nessun testo di benvenuto per ora\n\nQuesta pagina mostra il testo di benvenuto del modpack, che non fa parte della mod. Per aggiungerne uno, crea **welcome.md** in questa cartella dell'istanza:\n\n> %s\n\nScrivilo in Markdown: titoli # e ##, elenchi -, **grassetto**, *corsivo* e [link](https://modrinth.com). Per un'altra lingua aggiungi anche **welcome.<lingua>.md** (per esempio welcome.it_it.md). I link sotto il testo vanno in **en_us.json** nella stessa cartella, come welcome.links. Riapri questa schermata per vedere la modifica.",
-  "settings.section.controls": "Comandi",
+  "settings.section.controls": "Comandi di gioco",
   "settings.languages": "Lingue…",
   "welcome.languages.single": "Menu e testi: §e%s§r.",
   "welcome.languages.one": "Menu e testi: §e%s§r. Puoi aggiungere altre lingue: la ricerca nell'inventario funziona allora in tutte, e quella in cima è usata per i menu.",

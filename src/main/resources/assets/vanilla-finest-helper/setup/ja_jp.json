@@ -9,7 +9,7 @@
   "title.look": "スタイルとシェーダー",
   "title.ready": "準備完了",
   "welcome.missing": "## まだ歓迎テキストがありません\n\nこのページには、Modには含まれないModパック独自の歓迎テキストが表示されます。追加するには、インスタンスの次のフォルダーに **welcome.md** を作成してください:\n\n> %s\n\nMarkdownで書きます: # と ## の見出し、- のリスト、**太字**、*斜体*、[リンク](https://modrinth.com)。ほかの言語用には **welcome.<言語>.md** も追加します (例: welcome.ja_jp.md)。テキストの下に表示するリンクは、同じフォルダーの **en_us.json** に welcome.links として書きます。変更を見るには、この画面を開き直してください。",
-  "settings.section.controls": "操作",
+  "settings.section.controls": "操作設定",
   "settings.languages": "言語…",
   "welcome.languages.single": "メニューとテキスト: §e%s§r。",
   "welcome.languages.one": "メニューとテキスト: §e%s§r。ほかの言語も追加できます: インベントリ検索がすべての言語で使えるようになり、メニューには一番上の言語が使われます。",

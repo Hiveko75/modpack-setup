@@ -9,7 +9,7 @@
   "title.look": "风格与光影",
   "title.ready": "准备开始游戏",
   "welcome.missing": "## 还没有欢迎文字\n\n此页面显示整合包自己的欢迎文字，它不属于模组。要添加欢迎文字，请在实例的这个文件夹中创建 **welcome.md**：\n\n> %s\n\n用 Markdown 编写：# 和 ## 标题、- 列表、**粗体**、*斜体* 和 [链接](https://modrinth.com)。其他语言请再添加 **welcome.<语言>.md**（例如 welcome.zh_cn.md）。文字下方的链接写在同一文件夹的 **en_us.json** 中，作为 welcome.links。重新打开此界面即可看到更改。",
-  "settings.section.controls": "控制",
+  "settings.section.controls": "按键控制",
   "settings.languages": "语言…",
   "welcome.languages.single": "菜单和文字：§e%s§r。",
   "welcome.languages.one": "菜单和文字：§e%s§r。你可以添加更多语言：这样物品栏搜索在所有语言中都能用，菜单使用最上面的语言。",

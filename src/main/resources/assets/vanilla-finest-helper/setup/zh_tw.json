@@ -9,7 +9,7 @@
   "title.look": "風格與光影",
   "title.ready": "準備開始遊戲",
   "welcome.missing": "## 還沒有歡迎文字\n\n此頁面顯示模組包自己的歡迎文字，它不屬於模組。要新增歡迎文字，請在執行個體的這個資料夾中建立 **welcome.md**：\n\n> %s\n\n用 Markdown 撰寫：# 和 ## 標題、- 清單、**粗體**、*斜體* 和 [連結](https://modrinth.com)。其他語言請再新增 **welcome.<語言>.md**（例如 welcome.zh_tw.md）。文字下方的連結寫在同一資料夾的 **en_us.json** 中，作為 welcome.links。重新開啟此畫面即可看到變更。",
-  "settings.section.controls": "控制",
+  "settings.section.controls": "按鍵設定",
   "settings.languages": "語言…",
   "welcome.languages.single": "選單和文字：§e%s§r。",
   "welcome.languages.one": "選單和文字：§e%s§r。你可以新增更多語言：這樣物品欄搜尋在所有語言中都能用，選單使用最上面的語言。",

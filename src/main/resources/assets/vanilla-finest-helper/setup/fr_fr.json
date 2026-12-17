@@ -9,7 +9,7 @@
   "title.look": "Style et shaders",
   "title.ready": "Prêt à jouer",
   "welcome.missing": "## Pas encore de texte d'accueil\n\nCette page affiche le texte d'accueil propre au modpack, qui ne fait pas partie du mod. Pour en ajouter un, créez **welcome.md** dans ce dossier de l'instance :\n\n> %s\n\nÉcrivez-le en Markdown : titres # et ##, listes -, **gras**, *italique* et [liens](https://modrinth.com). Pour une autre langue, ajoutez aussi **welcome.<langue>.md** (par exemple welcome.fr_fr.md). Les liens affichés sous le texte vont dans **en_us.json** du même dossier, en tant que welcome.links. Rouvrez cet écran pour voir le changement.",
-  "settings.section.controls": "Commandes",
+  "settings.section.controls": "Contrôles",
   "settings.languages": "Langues…",
   "welcome.languages.single": "Menus et textes : §e%s§r.",
   "welcome.languages.one": "Menus et textes : §e%s§r. Vous pouvez ajouter d'autres langues : la recherche dans l'inventaire marche alors dans toutes, et celle du haut sert aux menus.",
