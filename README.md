@@ -18,8 +18,8 @@ screens, and from Mod Menu's Configure button.
   apply at once, as in Options. Voxy, the two picture switches, the folders and the look are applied with ✔.
 - Every other mod is optional and reached by name: Language Reload (several languages), Multi Key
   Bindings (profile name), Keycaps (Keyboard Map), Voxy, cbbg (Smooth Gradients; its settings class is
-  found by its shape, since cbbg's jars rename it), Salt's Anti Aliasing (Smooth Edges, only the Vanilla
-  Finest builds with "+opengl" or "+vf" in the version), Iris, Iris Shader Folder, Packed Packs
+  found by its shape, since cbbg's jars rename it), Presentation Tweaks (Smooth Edges,
+  its FXAA: On is High), Iris, Iris Shader Folder, Packed Packs
   (profiles), Screenshot Gallery, Litematica, Flashback (Settings), Axiom, EaseGUI (animations kept off
   this screen).
 - Texts: `assets/vanilla-finest-helper/setup/<language>.json` in the jar (English, Hungarian, and since 1.1.0 Russian, Ukrainian, German, French, Spanish, Brazilian Portuguese, Italian, Polish, Czech, Dutch, Turkish, Japanese, Korean, Simplified and Traditional Chinese; those fifteen not yet checked by native speakers); a file

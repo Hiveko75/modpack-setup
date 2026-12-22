@@ -330,54 +330,51 @@ final class Integrations {
     }
 
     /**
-     * Salt's Anti Aliasing, the Vanilla Finest builds only (version with "+opengl" or "+vf": FXAA or Off,
-     * rounding noise for cbbg, off while a shader pack is on). Salt's original builds in the older packs
-     * have all their modes and no rounding noise, so they get no switch here. On or off goes through
-     * {@code SaltsAntiAliasingClient.runtimeOrNull().setMode(...)}, as Salt's own mode key does: saved at
-     * once and used from the next frame.
+     * Presentation Tweaks' anti-aliasing (FXAA: off, medium or high). The switch shows Off or On; On is High, the
+     * mod's own first value, and a level the player has already chosen stays as long as the switch is not touched.
+     * A change goes through {@code Tweaks.cycleFxaa()}, the button of the mod's own settings screen: saved at once
+     * and used from the next frame. The mod lets it rest while a shader pack is on. No switch when the mod itself
+     * says it has no effect in this game ({@code Tweaks.unavailable}), for example with Salt's Anti Aliasing installed.
      */
-    static final class Salt {
-        private static final String ID = "salts_anti_aliasing";
+    static final class Edges {
+        private static final String ID = "presentation-tweaks";
+        private static final int HIGH = 2;
 
-        static boolean available() {
-            if (!loaded(ID)) return false;
-            String v = FabricLoader.getInstance().getModContainer(ID)
-                    .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
-            return (v.contains("+opengl") || v.contains("+vf")) && runtime() != null;
+        private static Class<?> tweaks() throws ReflectiveOperationException {
+            return Class.forName("io.github.hiveko.presentationtweaks.Tweaks");
         }
 
-        private static Object runtime() {
+        /** 0 off, 1 medium, 2 high; -1 when it cannot be read (a file of the mod from before it had FXAA). */
+        private static int level() {
             try {
-                return Class.forName("org.betterLostItems.salts_anti_aliasing.client.SaltsAntiAliasingClient")
-                        .getMethod("runtimeOrNull").invoke(null);
+                return (Integer) tweaks().getMethod("fxaaLevel").invoke(null);
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
-                return null;
+                return -1;
             }
         }
 
-        /** True when the saved mode is not Off (these builds run any other mode as FXAA). */
-        static boolean on() {
-            Object rt = runtime();
-            if (rt == null) return false;
+        static boolean available() {
+            if (!loaded(ID) || level() < 0) return false;
             try {
-                Object m = rt.getClass().getMethod("activeMode").invoke(rt);
-                return m instanceof Enum<?> e && !e.name().equals("OFF");
-            } catch (ReflectiveOperationException | RuntimeException e) {
+                tweaks().getMethod("cycleFxaa");
+                return tweaks().getMethod("unavailable", String.class).invoke(null, "fxaa") == null;
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
                 return false;
             }
         }
 
-        @SuppressWarnings({"unchecked", "rawtypes"})
+        static boolean on() {
+            return level() > 0;
+        }
+
         static void set(boolean on) {
-            Object rt = runtime();
-            if (rt == null) return;
+            int wanted = on ? HIGH : 0;
             try {
-                Method active = rt.getClass().getMethod("activeMode");
-                Class<? extends Enum> type = (Class<? extends Enum>) active.getReturnType();
-                Object value = Enum.valueOf(type, on ? "FXAA" : "OFF");
-                rt.getClass().getMethod("setMode", type).invoke(rt, value);
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                LOGGER.warn("Setup screen: cannot switch Salt's Anti Aliasing {} ({})", on ? "on" : "off", e.toString());
+                Method cycle = tweaks().getMethod("cycleFxaa");
+                // off, medium, high and round again: at most two steps
+                for (int i = 0; i < HIGH && level() != wanted; i++) cycle.invoke(null);
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+                LOGGER.warn("Setup screen: cannot switch Presentation Tweaks' FXAA {} ({})", on ? "on" : "off", e.toString());
             }
         }
     }

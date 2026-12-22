@@ -42,7 +42,7 @@ import net.minecraft.util.FormattedCharSequence;
  * tooltips. When the window is too small the panel shrinks and the step's content scrolls.
  *
  * <p>Minecraft's own controls (languages, mouse, key bindings, graphics API, render distance, GUI scale)
- * apply at once, as in Options. Voxy, the two picture switches (cbbg, Salt's Anti Aliasing), the folders and
+ * apply at once, as in Options. Voxy, the two picture switches (cbbg, Presentation Tweaks' FXAA), the folders and
  * the look are applied with ✔ on the last step.
  */
 public class SetupScreen extends Screen {
@@ -61,7 +61,7 @@ public class SetupScreen extends Screen {
     private boolean loaded;
     private Boolean voxyOn;
     private boolean voxyInitial;
-    /** Picture without shaders: cbbg ("Smooth Gradients") and Salt's FXAA ("Smooth Edges"); null when absent. */
+    /** Picture without shaders: cbbg ("Smooth Gradients") and Presentation Tweaks' FXAA ("Smooth Edges"); null when absent. */
     private Boolean gradientsOn, edgesOn;
     private boolean gradientsInitial, edgesInitial;
     private final List<Row> rows = new ArrayList<>();
@@ -117,8 +117,8 @@ public class SetupScreen extends Screen {
             gradientsInitial = Integrations.Cbbg.on();
             gradientsOn = gradientsInitial;
         }
-        if (Integrations.Salt.available()) {
-            edgesInitial = Integrations.Salt.on();
+        if (Integrations.Edges.available()) {
+            edgesInitial = Integrations.Edges.on();
             edgesOn = edgesInitial;
         }
         for (Row row : Row.values()) {
@@ -461,7 +461,7 @@ public class SetupScreen extends Screen {
         }
         if (!picture) return;
 
-        // Picture without shaders: cbbg and Salt's FXAA, applied with ✔ like Voxy. A missing one leaves its place empty.
+        // Picture without shaders: cbbg and Presentation Tweaks' FXAA, applied with ✔ like Voxy. A missing one leaves its place empty.
         y += row + beforePicture;
         paintLines(pictureLines, innerX, y, HINT);
         y += linesHeight(pictureLines) + afterText;
@@ -976,7 +976,7 @@ public class SetupScreen extends Screen {
             minecraft.options.renderDistance().set(LockedRenderDistance.WITH_VOXY);
         }
         if (gradientsOn != null && gradientsOn != gradientsInitial) Integrations.Cbbg.set(gradientsOn);
-        if (edgesOn != null && edgesOn != edgesInitial) Integrations.Salt.set(edgesOn);
+        if (edgesOn != null && edgesOn != edgesInitial) Integrations.Edges.set(edgesOn);
         for (Row row : rows) {
             if (!Objects.equals(folders.get(row), foldersInitial.get(row))) FolderSetup.write(row, folders.get(row));
         }

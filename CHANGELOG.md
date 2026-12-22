@@ -3,7 +3,10 @@
 ## 1.1.0
 
 - **Mod icon of its own:** a silver gear on teal, in the pixel style of Convenience Tweaks, Presentation Tweaks and
-  Keycaps, in place of the modpack's grass block. (22 Dec, not in the released files yet.)
+  Keycaps, in place of the modpack's grass block. (22 Dec.)
+- **Smooth Edges switches Presentation Tweaks' FXAA**, on every Minecraft version. It only knew Hiveko's builds of
+  Salt's Anti Aliasing, which the packs no longer have, so the button had disappeared. On means High; Medium, chosen
+  in Presentation Tweaks' own settings, stays as long as the switch is not touched. (23 Dec.)
 - **Game words in every language:** hotbar, inventory, locator bar, Creative, Spectator, Controls and Pick Block use
   the game's own words in each language (checked with the Vanilla Finest Translations term check). (Added on 18 Dec;
   the 1.1.0 files were replaced.)
