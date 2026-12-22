@@ -2,6 +2,8 @@
 
 ## 1.1.0
 
+- **Mod icon of its own:** a silver gear on teal, in the pixel style of Convenience Tweaks, Presentation Tweaks and
+  Keycaps, in place of the modpack's grass block. (22 Dec, not in the released files yet.)
 - **Game words in every language:** hotbar, inventory, locator bar, Creative, Spectator, Controls and Pick Block use
   the game's own words in each language (checked with the Vanilla Finest Translations term check). (Added on 18 Dec;
   the 1.1.0 files were replaced.)
