@@ -112,7 +112,7 @@
   "ready.folders.mixed": "不同的文件夹",
   "ready.look": "外观",
   "ready.look.value": "%s，光影：%s",
-  "ready.hint": "按 ✔ 应用。更换图形 API 需要重启。你可以随时通过标题界面或暂停菜单中的设置图标再次打开此界面。",
+  "ready.hint": "按 ✔ 应用。更换图形 API 需要重启。你可以随时通过标题屏幕或游戏菜单中的设置图标再次打开此界面。",
   "key.notset": "未设置",
   "key.or": " 或 "
 }

@@ -112,7 +112,7 @@
   "ready.folders.mixed": "Różne foldery",
   "ready.look": "Wygląd",
   "ready.look.value": "%s, shadery: %s",
-  "ready.hint": "Naciśnij ✔, aby zastosować. Zmiana API graficznego wymaga restartu. Ten ekran możesz otworzyć ponownie w każdej chwili ikoną ustawień na ekranie tytułowym lub w menu pauzy.",
+  "ready.hint": "Naciśnij ✔, aby zastosować. Zmiana API graficznego wymaga restartu. Ten ekran możesz otworzyć ponownie w każdej chwili ikoną ustawień w menu głównym lub w menu gry.",
   "key.notset": "nieprzypisany",
   "key.or": " lub "
 }

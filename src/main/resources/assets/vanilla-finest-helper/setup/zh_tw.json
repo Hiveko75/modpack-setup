@@ -112,7 +112,7 @@
   "ready.folders.mixed": "不同的資料夾",
   "ready.look": "外觀",
   "ready.look.value": "%s，光影：%s",
-  "ready.hint": "按 ✔ 套用。更換圖形 API 需要重新啟動。你可以隨時透過標題畫面或暫停選單中的設定圖示再次開啟此畫面。",
+  "ready.hint": "按 ✔ 套用。更換圖形 API 需要重新啟動。你可以隨時透過標題畫面或遊戲選單中的設定圖示再次開啟此畫面。",
   "key.notset": "未設定",
   "key.or": " 或 "
 }

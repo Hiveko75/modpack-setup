@@ -112,7 +112,7 @@
   "ready.folders.mixed": "Farklı klasörler",
   "ready.look": "Görünüm",
   "ready.look.value": "%s, gölgelendiriciler: %s",
-  "ready.hint": "Uygulamak için ✔ düğmesine bas. Grafik API'sini değiştirmek yeniden başlatma gerektirir. Bu ekranı istediğin zaman başlık ekranındaki veya duraklatma menüsündeki ayarlar simgesiyle yeniden açabilirsin.",
+  "ready.hint": "Uygulamak için ✔ düğmesine bas. Grafik API'sini değiştirmek yeniden başlatma gerektirir. Bu ekranı istediğin zaman ana menüdeki veya oyun menüsündeki ayarlar simgesiyle yeniden açabilirsin.",
   "key.notset": "atanmadı",
   "key.or": " veya "
 }

@@ -112,7 +112,7 @@
   "ready.folders.mixed": "Pastas diferentes",
   "ready.look": "Visual",
   "ready.look.value": "%s, shaders: %s",
-  "ready.hint": "Aperte ✔ para aplicar. Trocar a API gráfica exige reiniciar. Você pode abrir esta tela de novo quando quiser pelo ícone de configurações na tela inicial ou no menu de pausa.",
+  "ready.hint": "Aperte ✔ para aplicar. Trocar a API gráfica exige reiniciar. Você pode abrir esta tela de novo quando quiser pelo ícone de configurações no menu principal ou no menu do jogo.",
   "key.notset": "não definida",
   "key.or": " ou "
 }

@@ -62,11 +62,11 @@
   "folders.change.tooltip": "Меняет место только этой папки. Уже сохранённые файлы не переносятся.",
   "folders.picker.title": "Выберите папку",
   "folders.restart": "Axiom начнёт использовать новую папку после перезапуска.",
-  "folders.row.screenshots": "Скриншоты",
+  "folders.row.screenshots": "Снимки экрана",
   "folders.row.schematics": "Схемы Litematica",
   "folders.row.replays": "Повторы Flashback",
   "folders.row.blueprints": "Чертежи Axiom",
-  "folders.files.screenshots": "скриншоты",
+  "folders.files.screenshots": "снимки экрана",
   "folders.files.schematics": "схемы Litematica",
   "folders.files.replays": "повторы Flashback",
   "folders.files.blueprints": "чертежи Axiom",
@@ -112,7 +112,7 @@
   "ready.folders.mixed": "Разные папки",
   "ready.look": "Вид",
   "ready.look.value": "%s, шейдеры: %s",
-  "ready.hint": "Нажмите ✔, чтобы применить. Смена графического API требует перезапуска. Этот экран можно снова открыть в любой момент значком настроек на титульном экране или в меню паузы.",
+  "ready.hint": "Нажмите ✔, чтобы применить. Смена графического API требует перезапуска. Этот экран можно снова открыть в любой момент значком настроек в главном меню или в меню игры.",
   "key.notset": "не назначена",
   "key.or": " или "
 }
