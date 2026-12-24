@@ -74,7 +74,7 @@
   "folders.files.any": "ファイル",
   "pointer.name": "%sは%sにあります",
   "pointer.text": "%sはこのフォルダーに保存されます:",
-  "pointer.note": "Vanilla Finest Helperが作成し、最新に保っています: フォルダーはVanilla Finestのセットアップ画面か、Mod自身の設定で変更してください。",
+  "pointer.note": "Modpack Helperが作成し、最新に保っています: フォルダーはVanilla Finestのセットアップ画面か、Mod自身の設定で変更してください。",
   "look.profile": "スタイル: %s",
   "look.noprofiles": "リソースパックのプロファイルが見つかりません (Packed Packs)。",
   "look.profile.tooltip": "リソースパックのプロファイル: テクスチャ、アニメーション、サウンド。",

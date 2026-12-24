@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
  * is greyed out or hidden.
  */
 final class Integrations {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
 
     private Integrations() {}
 

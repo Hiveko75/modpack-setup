@@ -74,7 +74,7 @@
   "folders.files.any": "bestanden",
   "pointer.name": "%s staan in %s",
   "pointer.text": "%s worden in deze map bewaard:",
-  "pointer.note": "Gemaakt door Vanilla Finest Helper en bijgehouden: wijzig de map op het instelscherm van Vanilla Finest of in de instellingen van de mod zelf.",
+  "pointer.note": "Gemaakt door Modpack Helper en bijgehouden: wijzig de map op het instelscherm van Vanilla Finest of in de instellingen van de mod zelf.",
   "look.profile": "Stijl: %s",
   "look.noprofiles": "Geen bronpakketprofielen gevonden (Packed Packs).",
   "look.profile.tooltip": "Het bronpakketprofiel: texturen, animaties en geluiden.",

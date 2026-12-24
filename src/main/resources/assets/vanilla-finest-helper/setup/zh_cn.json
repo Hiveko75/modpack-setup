@@ -74,7 +74,7 @@
   "folders.files.any": "文件",
   "pointer.name": "%s位于%s",
   "pointer.text": "%s保存在这个文件夹中：",
-  "pointer.note": "由 Vanilla Finest Helper 创建并保持更新：可在 Vanilla Finest 设置界面或模组自己的设置中更改文件夹。",
+  "pointer.note": "由 Modpack Helper 创建并保持更新：可在 Vanilla Finest 设置界面或模组自己的设置中更改文件夹。",
   "look.profile": "风格：%s",
   "look.noprofiles": "未找到资源包配置（Packed Packs）。",
   "look.profile.tooltip": "资源包配置：纹理、动画和声音。",

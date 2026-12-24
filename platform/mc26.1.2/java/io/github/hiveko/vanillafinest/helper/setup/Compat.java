@@ -32,7 +32,7 @@ import org.slf4j.LoggerFactory;
  * folder picker is LWJGL's tinyfd (bundled with Minecraft); OpenGL only; screens through Minecraft.setScreen.
  */
 final class Compat {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
     private static volatile boolean pickerOpen;
 
     private Compat() {}
@@ -65,7 +65,7 @@ final class Compat {
                 pickerOpen = false;
                 if (result != null) done.accept(result);
             });
-        }, "Vanilla Finest Helper folder picker");
+        }, "Modpack Helper folder picker");
         t.setDaemon(true);
         t.start();
     }

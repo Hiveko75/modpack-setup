@@ -74,7 +74,7 @@
   "folders.files.any": "pliki",
   "pointer.name": "%s są w %s",
   "pointer.text": "%s są przechowywane w tym folderze:",
-  "pointer.note": "Utworzone przez Vanilla Finest Helper i aktualizowane: zmień folder na ekranie konfiguracji Vanilla Finest lub w ustawieniach samego moda.",
+  "pointer.note": "Utworzone przez Modpack Helper i aktualizowane: zmień folder na ekranie konfiguracji Vanilla Finest lub w ustawieniach samego moda.",
   "look.profile": "Styl: %s",
   "look.noprofiles": "Nie znaleziono profili paczek zasobów (Packed Packs).",
   "look.profile.tooltip": "Profil paczek zasobów: tekstury, animacje i dźwięki.",

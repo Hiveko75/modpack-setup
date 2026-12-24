@@ -38,7 +38,7 @@ import org.slf4j.LoggerFactory;
  * closes ({@link #watch}).
  */
 final class Pointers {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
     static final String MARKER = "vanilla-finest-helper-pointer";
     private static final String[] EXTENSIONS = {".url", ".webloc", ".desktop", ".txt"};
 

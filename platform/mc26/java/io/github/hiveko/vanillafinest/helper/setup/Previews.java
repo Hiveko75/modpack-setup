@@ -31,7 +31,7 @@ import java.util.zip.ZipFile;
  * "complementaryreimagined+euphoriapatches", "Mellow v3.5 Fix.zip" → "mellow").
  */
 final class Previews {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
 
     /** "profile id (lower case)|shader family" → picture file in the zip. */
     private static Map<String, String> pictures = Map.of();

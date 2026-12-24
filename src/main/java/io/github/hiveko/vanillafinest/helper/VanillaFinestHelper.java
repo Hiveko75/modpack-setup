@@ -7,7 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Vanilla Finest Helper: the players' side of the Vanilla Finest modpacks: folders here; the setup screen and
+ * Modpack Helper: the players' side of the Vanilla Finest modpacks: folders here; the setup screen and
  * the GUI scale module (26.3 for now) are in platform/mc26.3 (setup/, guiscale/), with their own client
  * entrypoint. The fixes for the packs' mods are a separate mod, Modpack Patches.
  *
@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
  */
 public class VanillaFinestHelper implements ClientModInitializer {
     public static final String MOD_ID = "vanilla-finest-helper";
-    public static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Helper");
+    public static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
 
     @Override
     public void onInitializeClient() {

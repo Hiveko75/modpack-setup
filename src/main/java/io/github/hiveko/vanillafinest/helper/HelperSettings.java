@@ -17,8 +17,8 @@ import org.slf4j.LoggerFactory;
  * an edit by hand counts without a restart where the module reads its setting each time.
  */
 public final class HelperSettings {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Helper");
-    private static final String COMMENT = "Vanilla Finest Helper settings";
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
+    private static final String COMMENT = "Modpack Helper settings";
     private static Properties props;
     private static long loadedStamp = Long.MIN_VALUE;
 

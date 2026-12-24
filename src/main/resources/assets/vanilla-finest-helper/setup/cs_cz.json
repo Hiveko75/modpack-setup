@@ -74,7 +74,7 @@
   "folders.files.any": "soubory",
   "pointer.name": "%s jsou v %s",
   "pointer.text": "%s jsou uloženy v této složce:",
-  "pointer.note": "Vytvořeno Vanilla Finest Helperem a udržováno aktuální: složku změníš na obrazovce nastavení Vanilla Finest nebo v nastavení samotného módu.",
+  "pointer.note": "Vytvořeno Modpack Helperem a udržováno aktuální: složku změníš na obrazovce nastavení Vanilla Finest nebo v nastavení samotného módu.",
   "look.profile": "Styl: %s",
   "look.noprofiles": "Nebyly nalezeny profily balíčků zdrojů (Packed Packs).",
   "look.profile.tooltip": "Profil balíčků zdrojů: textury, animace a zvuky.",

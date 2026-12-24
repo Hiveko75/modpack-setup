@@ -33,7 +33,7 @@ import org.slf4j.LoggerFactory;
  * </ul>
  */
 public final class SetupTexts {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
     private static final String JAR_DIR = "/assets/vanilla-finest-helper/setup/";
     private static JsonObject texts = new JsonObject();
     private static boolean welcomeMissingLogged;

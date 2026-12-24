@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
  * opens with this version's data packs.
  */
 public final class RetiredDatapacks {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
     public static final String MOVED_DIR = "datapacks-moved-by-vanilla-finest";
 
     private RetiredDatapacks() {}

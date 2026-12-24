@@ -2,6 +2,8 @@
 
 ## 1.1.0
 
+- **New name: Modpack Helper** (was Vanilla Finest Helper). Its id, settings files and jar names stay the same, so nothing has to be set again.
+  (24 Dec.)
 - **Mod icon of its own:** three switches on teal, in the pixel style of Convenience Tweaks, Presentation Tweaks and
   Keycaps, in place of the modpack's grass block. (24 Dec.)
 - **Smooth Edges switches Presentation Tweaks' FXAA**, on every Minecraft version. It only knew Hiveko's builds of

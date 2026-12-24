@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
  * ({@link ModMenuEntry}).
  */
 public class SetupModule implements ClientModInitializer {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
     public static final String DONE_KEY = "setup.done";
     private static final String LANGUAGE_CHECKED_KEY = "setup.language.checked";
     private static final Identifier ICON = Identifier.fromNamespaceAndPath("vanilla-finest-helper", "icon/setup");

@@ -50,7 +50,7 @@ import org.slf4j.LoggerFactory;
  * installed. If the Minecraft folder does not exist, nothing is changed.
  */
 public class HomeFolders implements PreLaunchEntrypoint {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
     static final String MARKER = "vanilla-finest-helper.home-folders.done";
     /** Off by default since 1.1.1: folders stay in the instance unless the player asks for the shared folder. */
     public static final String ENABLED_KEY = "homefolders.enabled";
@@ -77,7 +77,7 @@ public class HomeFolders implements PreLaunchEntrypoint {
         if (Files.exists(marker)) return;
 
         Path home = minecraftFolder();
-        StringBuilder done = new StringBuilder("The Home folders module of Vanilla Finest Helper ran once for this instance.\n"
+        StringBuilder done = new StringBuilder("The Home folders module of Modpack Helper ran once for this instance.\n"
                 + "Delete this file to let it set the default folders again on the next start.\n");
         if (home == null || !Files.isDirectory(home)) {
             LOGGER.info("Home folders module: no Minecraft folder found ({}); folder settings left as they are", home);

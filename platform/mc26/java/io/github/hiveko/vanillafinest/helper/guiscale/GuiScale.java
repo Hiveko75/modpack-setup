@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
  * Scaler's own on/off setting instead.
  */
 public final class GuiScale {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
     public static final String MODE_KEY = "guiscale.mode";
     public static final String RULES_KEY = "guiscale.rules";
     public static final String DEFAULT_RULES =

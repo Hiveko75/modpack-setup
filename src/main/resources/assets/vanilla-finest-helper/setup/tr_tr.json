@@ -74,7 +74,7 @@
   "folders.files.any": "dosyalar",
   "pointer.name": "%s, %s içinde",
   "pointer.text": "%s bu klasörde tutulur:",
-  "pointer.note": "Vanilla Finest Helper tarafından oluşturuldu ve güncel tutulur: klasörü Vanilla Finest kurulum ekranında veya modun kendi ayarlarında değiştir.",
+  "pointer.note": "Modpack Helper tarafından oluşturuldu ve güncel tutulur: klasörü Vanilla Finest kurulum ekranında veya modun kendi ayarlarında değiştir.",
   "look.profile": "Stil: %s",
   "look.noprofiles": "Kaynak paketi profili bulunamadı (Packed Packs).",
   "look.profile.tooltip": "Kaynak paketi profili: dokular, animasyonlar ve sesler.",

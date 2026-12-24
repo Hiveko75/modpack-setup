@@ -42,7 +42,7 @@ import org.slf4j.LoggerFactory;
  * The Home folders module sets them to the shared Minecraft folder once.
  */
 public final class Folders {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
 
     public enum Folder {
         FLASHBACK("folder.flashback.replays", "flashback", "Flashback replays", "flashback/replays"),

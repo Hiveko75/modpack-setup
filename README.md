@@ -1,4 +1,6 @@
-# Vanilla Finest Helper
+# Modpack Helper
+
+This mod was called Vanilla Finest Helper until 24 December 2026. Its id, its settings files and its jars still have that name.
 
 The players' side of the Vanilla Finest modpacks, in one Fabric mod: the setup screen, an automatic GUI
 scale, and where screenshots, schematics, replays and blueprints are kept. It changes little between pack
@@ -205,7 +207,7 @@ Client-side only. Settings are in `config/vanilla-finest-helper.properties`.
 
 ## Source and licence
 
-Vanilla Finest Helper is made for the Vanilla Finest modpacks and ships inside them; it is not published
+Modpack Helper is made for the Vanilla Finest modpacks and ships inside them; it is not published
 on its own. The source is public so that players can see what it does with their folders and settings.
 
 It is **not open source**: all rights reserved, see [LICENSE](LICENSE). Please don't copy the code into
