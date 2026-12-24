@@ -6,8 +6,8 @@
   "description": "The players' side of the Vanilla Finest modpacks: the setup screen (languages, controls, graphics, folders, look), an automatic GUI scale, where Flashback saves replays and Axiom keeps blueprints, and the shared-folder option. Fixes for the packs' mods are in Modpack Patches.",
   "authors": ["Hiveko"],
   "contact": {
-    "sources": "https://github.com/Hiveko75/vanilla-finest-helper",
-    "issues": "https://github.com/Hiveko75/vanilla-finest-helper/issues"
+    "sources": "https://github.com/Hiveko75/modpack-setup",
+    "issues": "https://github.com/Hiveko75/modpack-setup/issues"
   },
   "license": "ARR",
   "icon": "assets/modpack-setup/icon.png",
