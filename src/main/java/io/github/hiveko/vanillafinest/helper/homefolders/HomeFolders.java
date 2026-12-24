@@ -11,7 +11,6 @@ import java.util.Optional;
 
 import com.google.gson.Gson;
 import io.github.hiveko.vanillafinest.helper.HelperSettings;
-import io.github.hiveko.vanillafinest.helper.OldPackNames;
 import io.github.hiveko.vanillafinest.helper.folders.Folders;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -59,7 +58,6 @@ public class HomeFolders implements PreLaunchEntrypoint {
 
     @Override
     public void onPreLaunch() {
-        OldPackNames.replace(FabricLoader.getInstance().getGameDir(), FabricLoader.getInstance().getConfigDir());
         try {
             run(FabricLoader.getInstance());
         } catch (RuntimeException | IOException e) {
