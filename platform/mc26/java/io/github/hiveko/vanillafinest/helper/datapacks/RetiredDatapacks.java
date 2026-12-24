@@ -22,13 +22,13 @@ import org.slf4j.LoggerFactory;
  * does not load in this Minecraft version, the world cannot be opened at all ("Failed to load registries"),
  * and the profile data pack that would switch it off never gets to run.
  *
- * <p>The names are listed in {@code config/vanilla-finest-helper/retired-datapacks.txt}, one per line. Right
+ * <p>The names are listed in {@code config/modpack-setup/retired-datapacks.txt}, one per line. Right
  * before the game lists a world's data packs, every listed one in the world's {@code datapacks} folder is
  * moved to {@code datapacks-moved-by-vanilla-finest} in the world folder (kept, not deleted). The world then
  * opens with this version's data packs.
  */
 public final class RetiredDatapacks {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
     public static final String MOVED_DIR = "datapacks-moved-by-vanilla-finest";
 
     private RetiredDatapacks() {}
@@ -58,7 +58,7 @@ public final class RetiredDatapacks {
 
     /** The names from the list file; an empty list when there is none. Only plain file names are used. */
     static List<String> names() {
-        Path file = FabricLoader.getInstance().getConfigDir().resolve("vanilla-finest-helper").resolve("retired-datapacks.txt");
+        Path file = FabricLoader.getInstance().getConfigDir().resolve("modpack-setup").resolve("retired-datapacks.txt");
         List<String> out = new ArrayList<>();
         if (!Files.isRegularFile(file)) return out;
         try {

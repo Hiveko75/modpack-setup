@@ -2,8 +2,9 @@
 
 ## 1.1.0
 
-- **New name: Modpack Helper** (was Vanilla Finest Helper). Its id, settings files and jar names stay the same, so nothing has to be set again.
-  (24 Dec.)
+- **New name: Modpack Setup** (was Vanilla Finest Helper). The mod id is now `modpack-setup`, and the settings are in
+  `config/modpack-setup.properties` and `config/modpack-setup/`. The old settings are taken over on the first start. When
+  the old jar is still in the mods folder, only the new one is loaded. (24 Dec.)
 - **Setup screen texts** in 15 languages use the game's own words in more places, for example the main menu, the game
   menu and render distance. (24 Dec.)
 - **Mod icon of its own:** three switches on teal, in the pixel style of Convenience Tweaks, Presentation Tweaks and

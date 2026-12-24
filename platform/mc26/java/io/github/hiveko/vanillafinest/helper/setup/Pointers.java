@@ -38,8 +38,10 @@ import org.slf4j.LoggerFactory;
  * closes ({@link #watch}).
  */
 final class Pointers {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
-    static final String MARKER = "vanilla-finest-helper-pointer";
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
+    static final String MARKER = "modpack-setup-pointer";
+    /** The marker in files written before 24 December 2026, under the mod's old name. */
+    private static final String OLD_MARKER = "vanilla-finest-helper-pointer";
     private static final String[] EXTENSIONS = {".url", ".webloc", ".desktop", ".txt"};
 
     /** The folder mods' settings screens: when one closes, the pointers are checked (on the next tick). */
@@ -122,7 +124,8 @@ final class Pointers {
     private static boolean ours(Path file) {
         try {
             if (Files.size(file) > 8192) return false;
-            return Files.readString(file, StandardCharsets.UTF_8).contains(MARKER);
+            String text = Files.readString(file, StandardCharsets.UTF_8);
+            return text.contains(MARKER) || text.contains(OLD_MARKER);
         } catch (IOException | RuntimeException e) {
             return false;
         }

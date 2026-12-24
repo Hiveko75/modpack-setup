@@ -21,12 +21,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Folders module: two more folders the helper sets, from config/vanilla-finest-helper.properties and
+ * Folders module: two more folders the helper sets, from config/modpack-setup.properties and
  * Axiom's own settings (the setup screen will set them too; the helper has no separate settings screen).
  * <ul>
  *   <li>{@link #FLASHBACK}: where Flashback saves and lists replays. Flashback has no setting for it, so
  *       the helper redirects it (FlashbackMixin); the value is one line in
- *       config/vanilla-finest-helper.properties. Not used when Flashback Settings is installed, which has
+ *       config/modpack-setup.properties. Not used when Flashback Settings is installed, which has
  *       its own setting for this.</li>
  *   <li>{@link #AXIOM}: Axiom's blueprint folder. Axiom has its own setting for it ("customPath" in the
  *       "blueprint" part of config/axiom/axiom.json, read once at start-up; the folder must exist), so the
@@ -42,7 +42,7 @@ import org.slf4j.LoggerFactory;
  * The Home folders module sets them to the shared Minecraft folder once.
  */
 public final class Folders {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
 
     public enum Folder {
         FLASHBACK("folder.flashback.replays", "flashback", "Flashback replays", "flashback/replays"),

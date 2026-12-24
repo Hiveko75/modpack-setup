@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * is shown: the pack's own description is left out (Euphoria Patches' is three lines of version numbers and
  * links, and only in some languages). Packs without a tooltip rule, such as ones added by hand, keep their
  * own description. Used by Iris's shader list and the setup screen alike. Applied only with Shader Folder
- * in a version this was made for (see MixinPlugin and vanilla-finest-helper.modules.properties).
+ * in a version this was made for (see MixinPlugin and modpack-setup.modules.properties).
  */
 @Mixin(targets = "com.spaceagle17.iris_shader_folder.functionality.ShaderTooltipSystem", remap = false)
 public abstract class ShaderFolderDescriptionMixin {

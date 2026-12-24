@@ -21,7 +21,7 @@ import net.fabricmc.loader.api.ModContainer;
  * missing means this jar has no such module.
  */
 public final class ModuleCheck {
-    static final String FILE = "vanilla-finest-helper.modules.properties";
+    static final String FILE = "modpack-setup.modules.properties";
     private static final Pattern NUMBER = Pattern.compile("\\d+(\\.\\d+)*");
     private static Properties spec;
 

@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
  * is greyed out or hidden.
  */
 final class Integrations {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
 
     private Integrations() {}
 
@@ -579,7 +579,7 @@ final class Integrations {
             Class<?> registry = Class.forName("net.weyne1.easegui.api.EaseGUIScreenRegistry");
             Class<?> group = Class.forName("net.weyne1.easegui.api.EaseGUIScreenGroup");
             Object other = Enum.valueOf((Class) group, "OTHER");
-            String id = "vanilla-finest-helper:setup";
+            String id = "modpack-setup:setup";
             Consumer<Object> off = settings -> {
                 try {
                     Field enabled = settings.getClass().getField("enabled");

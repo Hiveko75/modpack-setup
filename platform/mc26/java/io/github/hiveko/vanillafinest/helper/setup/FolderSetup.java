@@ -38,7 +38,7 @@ import org.slf4j.LoggerFactory;
  * An empty setting means the mod's own folder inside this instance.
  */
 final class FolderSetup {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     enum Row {

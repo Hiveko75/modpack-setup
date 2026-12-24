@@ -7,7 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Modpack Helper: the players' side of the Vanilla Finest modpacks: folders here; the setup screen and
+ * Modpack Setup: the players' side of the Vanilla Finest modpacks: folders here; the setup screen and
  * the GUI scale module (26.3 for now) are in platform/mc26.3 (setup/, guiscale/), with their own client
  * entrypoint. The fixes for the packs' mods are a separate mod, Modpack Patches.
  *
@@ -16,15 +16,15 @@ import org.slf4j.LoggerFactory;
  *       points Screenshot Gallery, Litematica, Flashback and Axiom at the shared Minecraft folder. Runs
  *       before launch ({@code preLaunch} entrypoint), not from here.</li>
  *   <li><b>Folders</b> (folders/, all versions): Flashback's replay folder (without Flashback Settings)
- *       and Axiom's blueprint folder, from the helper's settings (config/vanilla-finest-helper.properties;
+ *       and Axiom's blueprint folder, from the helper's settings (config/modpack-setup.properties;
  *       the setup screen will set them too).</li>
  * </ul>
  * A folder is only handled when its mod is installed in a version the module was made for
  * ({@link ModuleCheck}); the log lists the active folders at start-up.
  */
 public class VanillaFinestHelper implements ClientModInitializer {
-    public static final String MOD_ID = "vanilla-finest-helper";
-    public static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
+    public static final String MOD_ID = "modpack-setup";
+    public static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
 
     @Override
     public void onInitializeClient() {

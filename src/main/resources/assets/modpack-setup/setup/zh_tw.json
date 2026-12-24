@@ -74,7 +74,7 @@
   "folders.files.any": "檔案",
   "pointer.name": "%s位於%s",
   "pointer.text": "%s儲存在這個資料夾中：",
-  "pointer.note": "由 Modpack Helper 建立並保持更新：可在 Vanilla Finest 設定畫面或模組自己的設定中變更資料夾。",
+  "pointer.note": "由 Modpack Setup 建立並保持更新：可在 Vanilla Finest 設定畫面或模組自己的設定中變更資料夾。",
   "look.profile": "風格：%s",
   "look.noprofiles": "找不到資源包設定檔（Packed Packs）。",
   "look.profile.tooltip": "資源包設定檔：材質、動畫和音效。",

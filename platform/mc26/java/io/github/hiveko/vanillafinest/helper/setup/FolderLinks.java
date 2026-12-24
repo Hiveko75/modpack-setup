@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
  * folder changes again (also back to the modpack's own folder).
  */
 final class FolderLinks {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
 
     private FolderLinks() {}
 

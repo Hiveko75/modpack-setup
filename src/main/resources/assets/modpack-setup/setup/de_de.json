@@ -74,7 +74,7 @@
   "folders.files.any": "Dateien",
   "pointer.name": "%s liegen in %s",
   "pointer.text": "%s werden in diesem Ordner aufbewahrt:",
-  "pointer.note": "Von Modpack Helper angelegt und aktuell gehalten: Ändere den Ordner im Vanilla-Finest-Einrichtungsbildschirm oder in den Einstellungen der Mod selbst.",
+  "pointer.note": "Von Modpack Setup angelegt und aktuell gehalten: Ändere den Ordner im Vanilla-Finest-Einrichtungsbildschirm oder in den Einstellungen der Mod selbst.",
   "look.profile": "Stil: %s",
   "look.noprofiles": "Keine Ressourcenpaket-Profile gefunden (Packed Packs).",
   "look.profile.tooltip": "Das Ressourcenpaket-Profil: Texturen, Animationen und Geräusche.",

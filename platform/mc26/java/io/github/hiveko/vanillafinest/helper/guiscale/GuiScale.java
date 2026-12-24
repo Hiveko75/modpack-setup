@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * GUI scale module: an automatic GUI scale chosen from the window's width, from a table
- * ({@code guiscale.rules} in config/vanilla-finest-helper.properties, "width:scale" pairs): the highest
+ * ({@code guiscale.rules} in config/modpack-setup.properties, "width:scale" pairs): the highest
  * width that is not wider than the window gives the scale; none → Minecraft's own automatic scale.
  * The default table gives 640×360 GUI pixels on every 16:9 screen (1280 → 2, 1920 → 3, 2560 → 4, 3840 → 6).
  *
@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
  * Scaler's own on/off setting instead.
  */
 public final class GuiScale {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
     public static final String MODE_KEY = "guiscale.mode";
     public static final String RULES_KEY = "guiscale.rules";
     public static final String DEFAULT_RULES =

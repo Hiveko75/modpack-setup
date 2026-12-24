@@ -74,7 +74,7 @@
   "folders.files.any": "les fichiers",
   "pointer.name": "%s sont dans %s",
   "pointer.text": "%s sont gardés dans ce dossier :",
-  "pointer.note": "Créé par Modpack Helper et tenu à jour : changez le dossier dans l'écran de configuration de Vanilla Finest ou dans les réglages du mod lui-même.",
+  "pointer.note": "Créé par Modpack Setup et tenu à jour : changez le dossier dans l'écran de configuration de Vanilla Finest ou dans les réglages du mod lui-même.",
   "look.profile": "Style : %s",
   "look.noprofiles": "Aucun profil de packs de ressources trouvé (Packed Packs).",
   "look.profile.tooltip": "Le profil de packs de ressources : textures, animations et sons.",

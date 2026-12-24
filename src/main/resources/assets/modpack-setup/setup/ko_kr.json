@@ -74,7 +74,7 @@
   "folders.files.any": "파일",
   "pointer.name": "%s 위치 - %s",
   "pointer.text": "%s은(는) 이 폴더에 저장됩니다:",
-  "pointer.note": "Modpack Helper가 만들고 최신으로 유지합니다: 폴더는 Vanilla Finest 설정 화면이나 모드 자체 설정에서 바꾸세요.",
+  "pointer.note": "Modpack Setup가 만들고 최신으로 유지합니다: 폴더는 Vanilla Finest 설정 화면이나 모드 자체 설정에서 바꾸세요.",
   "look.profile": "스타일: %s",
   "look.noprofiles": "리소스 팩 프로필을 찾지 못했습니다 (Packed Packs).",
   "look.profile.tooltip": "리소스 팩 프로필: 텍스처, 애니메이션, 소리.",

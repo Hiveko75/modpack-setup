@@ -74,7 +74,7 @@
   "folders.files.any": "файли",
   "pointer.name": "%s лежать у %s",
   "pointer.text": "%s зберігаються в цій теці:",
-  "pointer.note": "Створено Modpack Helper і оновлюється: теку можна змінити на екрані налаштування Vanilla Finest або в налаштуваннях самого мода.",
+  "pointer.note": "Створено Modpack Setup і оновлюється: теку можна змінити на екрані налаштування Vanilla Finest або в налаштуваннях самого мода.",
   "look.profile": "Стиль: %s",
   "look.noprofiles": "Профілів пакетів ресурсів не знайдено (Packed Packs).",
   "look.profile.tooltip": "Профіль пакета ресурсів: текстури, анімації та звуки.",

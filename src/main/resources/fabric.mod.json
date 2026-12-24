@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "vanilla-finest-helper",
+  "id": "modpack-setup",
   "version": "${version}",
-  "name": "Modpack Helper",
+  "name": "Modpack Setup",
   "description": "The players' side of the Vanilla Finest modpacks: the setup screen (languages, controls, graphics, folders, look), an automatic GUI scale, where Flashback saves replays and Axiom keeps blueprints, and the shared-folder option. Fixes for the packs' mods are in Modpack Patches.",
   "authors": ["Hiveko"],
   "contact": {
@@ -10,7 +10,7 @@
     "issues": "https://github.com/Hiveko75/vanilla-finest-helper/issues"
   },
   "license": "ARR",
-  "icon": "assets/vanilla-finest-helper/icon.png",
+  "icon": "assets/modpack-setup/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["io.github.hiveko.vanillafinest.helper.VanillaFinestHelper"${client_extra}],
@@ -18,7 +18,7 @@
   },
   "mixins": [
     {
-      "config": "vanilla-finest-helper.mixins.json",
+      "config": "modpack-setup.mixins.json",
       "environment": "client"
     }
   ],
@@ -32,5 +32,6 @@
   },
   "suggests": {
     "keycaps": "*"
-  }
+  },
+  "provides": ["vanilla-finest-helper"]
 }

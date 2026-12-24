@@ -53,6 +53,6 @@ jobs:
       - run: ls -l dist
       - uses: actions/upload-artifact@v4
         with:
-          name: vanilla-finest-helper
+          name: modpack-setup
           path: dist/*.jar
           retention-days: 14

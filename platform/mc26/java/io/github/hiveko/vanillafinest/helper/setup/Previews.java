@@ -24,14 +24,14 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * The Look page's preview pictures: {@code config/vanilla-finest-helper/setup/previews.zip}, made by Helper Preview
+ * The Look page's preview pictures: {@code config/modpack-setup/setup/previews.zip}, made by Helper Preview
  * Maker (one JPEG per resource pack profile and shader, and {@code previews.json} saying which is which). The pack
  * downloads the zip at install. Shaders are matched by name without version numbers, so the pictures still fit
  * when a shader is updated ("ComplementaryReimagined_r5.10 + EuphoriaPatches_1.11.2" →
  * "complementaryreimagined+euphoriapatches", "Mellow v3.5 Fix.zip" → "mellow").
  */
 final class Previews {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
 
     /** "profile id (lower case)|shader family" → picture file in the zip. */
     private static Map<String, String> pictures = Map.of();
@@ -41,7 +41,7 @@ final class Previews {
     private Previews() {}
 
     static Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve("vanilla-finest-helper").resolve("setup").resolve("previews.zip");
+        return FabricLoader.getInstance().getConfigDir().resolve("modpack-setup").resolve("setup").resolve("previews.zip");
     }
 
     /** The picture for a profile (its Packed Packs file name) and a shader pack ("" = none), or null. */

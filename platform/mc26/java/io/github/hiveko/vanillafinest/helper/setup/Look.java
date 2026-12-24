@@ -30,7 +30,7 @@ import org.slf4j.LoggerFactory;
  * Packed Packs' order) and the shader packs in Iris's shaderpacks folder.
  */
 final class Look {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
 
     /** A resource pack profile: file name (id), display name, description lines, packs top first. */
     record Profile(String id, String name, String description, List<String> packIds) {}

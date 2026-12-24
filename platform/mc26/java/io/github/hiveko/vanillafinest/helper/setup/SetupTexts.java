@@ -20,11 +20,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The setup screen's texts and data files, from {@code config/vanilla-finest-helper/setup/}, read again every time
+ * The setup screen's texts and data files, from {@code config/modpack-setup/setup/}, read again every time
  * the setup screen opens, so the wording can be changed without recompiling.
  *
  * <ul>
- *   <li>{@code <lang>.json}: labels and hints. Defaults are in the jar ({@code assets/vanilla-finest-helper/setup/});
+ *   <li>{@code <lang>.json}: labels and hints. Defaults are in the jar ({@code assets/modpack-setup/setup/});
  *       a file with the same name in the config folder wins per text. English is the base; the game's language is
  *       laid over it (jar first, then the config folder), so a missing text falls back to English.</li>
  *   <li>{@code welcome.md} / {@code welcome.<lang>.md}: the Welcome page ({@link Markdown}). Only from the config
@@ -33,15 +33,15 @@ import org.slf4j.LoggerFactory;
  * </ul>
  */
 public final class SetupTexts {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
-    private static final String JAR_DIR = "/assets/vanilla-finest-helper/setup/";
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
+    private static final String JAR_DIR = "/assets/modpack-setup/setup/";
     private static JsonObject texts = new JsonObject();
     private static boolean welcomeMissingLogged;
 
     private SetupTexts() {}
 
     public static Path configDir() {
-        return FabricLoader.getInstance().getConfigDir().resolve("vanilla-finest-helper").resolve("setup");
+        return FabricLoader.getInstance().getConfigDir().resolve("modpack-setup").resolve("setup");
     }
 
     /** The game's language code ("en_us", "hu_hu"). */

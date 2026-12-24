@@ -34,7 +34,7 @@ import org.slf4j.LoggerFactory;
 
 /** The parts of the setup screen that differ by Minecraft version: 26.4 (SDL3 windowing, OpenGL or Vulkan). */
 final class Compat {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
 
     private Compat() {}
 

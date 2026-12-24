@@ -74,7 +74,7 @@
   "folders.files.any": "файлы",
   "pointer.name": "%s находятся в %s",
   "pointer.text": "%s хранятся в этой папке:",
-  "pointer.note": "Создано Modpack Helper и обновляется: папку можно сменить на экране настройки Vanilla Finest или в настройках самого мода.",
+  "pointer.note": "Создано Modpack Setup и обновляется: папку можно сменить на экране настройки Vanilla Finest или в настройках самого мода.",
   "look.profile": "Стиль: %s",
   "look.noprofiles": "Профили наборов ресурсов не найдены (Packed Packs).",
   "look.profile.tooltip": "Профиль набора ресурсов: текстуры, анимации и звуки.",

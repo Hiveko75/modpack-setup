@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.Mixins;
 
 /**
- * Adds vanilla-finest-helper.essential.mixins.json (Essential's screenshot folder) once Essential is in the game.
+ * Adds modpack-setup.essential.mixins.json (Essential's screenshot folder) once Essential is in the game.
  * Essential's loader puts the mod and its jar in place in its own preLaunch entrypoint, after Mixin has read the
  * mixin configs, so a config naming Essential's classes from the start never finds them. This entrypoint runs
  * after Essential's (preLaunch entrypoints run in mod order) and, as Essential's loader does for its own configs,
@@ -25,7 +25,7 @@ public class EssentialMixins implements PreLaunchEntrypoint {
             return;
         }
         try {
-            Mixins.addConfiguration("vanilla-finest-helper.essential.mixins.json");
+            Mixins.addConfiguration("modpack-setup.essential.mixins.json");
             Object transformer = MixinEnvironment.getDefaultEnvironment().getActiveTransformer();
             Field processorField = transformer.getClass().getDeclaredField("processor");
             processorField.setAccessible(true);

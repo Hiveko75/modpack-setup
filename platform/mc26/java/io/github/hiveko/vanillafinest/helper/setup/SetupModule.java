@@ -23,16 +23,16 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Setup screen module (26.3): opens the setup screen on the first start (once per instance, recorded as
- * {@value #DONE_KEY} in config/vanilla-finest-helper.properties) and adds a settings icon to the icon row of
+ * {@value #DONE_KEY} in config/modpack-setup.properties) and adds a settings icon to the icon row of
  * the title screen (next to Accessibility) and of the pause screen. Mod Menu's Configure button opens it too
  * ({@link ModMenuEntry}).
  */
 public class SetupModule implements ClientModInitializer {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
     public static final String DONE_KEY = "setup.done";
     private static final String LANGUAGE_CHECKED_KEY = "setup.language.checked";
-    private static final Identifier ICON = Identifier.fromNamespaceAndPath("vanilla-finest-helper", "icon/setup");
-    private static final Identifier LATE = Identifier.fromNamespaceAndPath("vanilla-finest-helper", "after_other_mods");
+    private static final Identifier ICON = Identifier.fromNamespaceAndPath("modpack-setup", "icon/setup");
+    private static final Identifier LATE = Identifier.fromNamespaceAndPath("modpack-setup", "after_other_mods");
     /** Message keys of Minecraft's own icon buttons on the title and pause screens. */
     private static final java.util.Set<String> BUILT_IN_ICONS = java.util.Set.of(
             "gui.friends.open", "options.language", "options.accessibility",

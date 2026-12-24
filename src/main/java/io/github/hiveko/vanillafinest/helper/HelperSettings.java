@@ -12,20 +12,24 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The helper's own settings, in config/vanilla-finest-helper.properties. One file for all modules:
+ * The helper's own settings, in config/modpack-setup.properties. One file for all modules:
  * every write keeps the keys of the other modules. The file is read again when it changed on disk, so
  * an edit by hand counts without a restart where the module reads its setting each time.
  */
 public final class HelperSettings {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
-    private static final String COMMENT = "Modpack Helper settings";
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
+    private static final String COMMENT = "Modpack Setup settings";
     private static Properties props;
     private static long loadedStamp = Long.MIN_VALUE;
+
+    static {
+        OldFiles.takeOver(FabricLoader.getInstance().getConfigDir(), LOGGER);
+    }
 
     private HelperSettings() {}
 
     public static Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve("vanilla-finest-helper.properties");
+        return FabricLoader.getInstance().getConfigDir().resolve("modpack-setup.properties");
     }
 
     /** The value of a key, or the fallback when the key is not in the file. */

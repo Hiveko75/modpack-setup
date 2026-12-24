@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * ({@code "profile.descriptions"} in {@code <lang>.json}, also from the config folder) or leaves it as it is.
  * Only the shown tooltip changes: the profile itself, and its edit form, keep the English text, so it is never
  * saved translated. Applied only with Packed Packs in a version this was made for (see MixinPlugin and
- * vanilla-finest-helper.modules.properties).
+ * modpack-setup.modules.properties).
  */
 @Mixin(targets = "io.github.fishstiz.packed_packs.gui.components.ProfileList$Entry", remap = false)
 public abstract class PackedPacksProfileTooltipMixin {

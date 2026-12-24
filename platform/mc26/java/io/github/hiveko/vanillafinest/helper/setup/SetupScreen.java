@@ -75,7 +75,7 @@ public class SetupScreen extends Screen {
     /** The preview picture now in the texture {@link #PREVIEW} ("picture@WxH"), and whether it could be shown. */
     private String previewKey;
     private boolean previewShown;
-    private static final Identifier PREVIEW = Identifier.fromNamespaceAndPath("vanilla-finest-helper", "setup/preview");
+    private static final Identifier PREVIEW = Identifier.fromNamespaceAndPath("modpack-setup", "setup/preview");
     private Markdown welcome;
     /** The height the welcome page needs without scrolling (text, then the languages strip). */
     private int welcomeNeeded;
@@ -1025,7 +1025,7 @@ public class SetupScreen extends Screen {
 
     static {
         for (int i = 0; i < 6; i++) {
-            LOGOS[i] = Identifier.fromNamespaceAndPath("vanilla-finest-helper", "textures/gui/setup/logo_" + (i + 1) + "x.png");
+            LOGOS[i] = Identifier.fromNamespaceAndPath("modpack-setup", "textures/gui/setup/logo_" + (i + 1) + "x.png");
         }
     }
 

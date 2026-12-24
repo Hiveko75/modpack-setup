@@ -40,7 +40,7 @@ import org.slf4j.LoggerFactory;
  * Windows, ~/Library/Application Support/minecraft on macOS, ~/.minecraft on Linux).
  *
  * <p><b>Off by default</b> (since 1.1.1): folders stay in the instance (the mods' own defaults) unless
- * {@value #ENABLED_KEY}{@code =true} is set in {@code config/vanilla-finest-helper.properties}. Instances
+ * {@value #ENABLED_KEY}{@code =true} is set in {@code config/modpack-setup.properties}. Instances
  * where it already ran keep the folders it set.
  *
  * <p>It runs once per instance: {@value #MARKER} in the config folder records that it ran, and after
@@ -50,8 +50,8 @@ import org.slf4j.LoggerFactory;
  * installed. If the Minecraft folder does not exist, nothing is changed.
  */
 public class HomeFolders implements PreLaunchEntrypoint {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
-    static final String MARKER = "vanilla-finest-helper.home-folders.done";
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
+    static final String MARKER = "modpack-setup.home-folders.done";
     /** Off by default since 1.1.1: folders stay in the instance unless the player asks for the shared folder. */
     public static final String ENABLED_KEY = "homefolders.enabled";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -77,7 +77,7 @@ public class HomeFolders implements PreLaunchEntrypoint {
         if (Files.exists(marker)) return;
 
         Path home = minecraftFolder();
-        StringBuilder done = new StringBuilder("The Home folders module of Modpack Helper ran once for this instance.\n"
+        StringBuilder done = new StringBuilder("The Home folders module of Modpack Setup ran once for this instance.\n"
                 + "Delete this file to let it set the default folders again on the next start.\n");
         if (home == null || !Files.isDirectory(home)) {
             LOGGER.info("Home folders module: no Minecraft folder found ({}); folder settings left as they are", home);

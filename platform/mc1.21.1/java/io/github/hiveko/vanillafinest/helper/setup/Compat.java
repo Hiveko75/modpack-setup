@@ -32,7 +32,7 @@ import org.slf4j.LoggerFactory;
  * Minecraft.setScreen, the drawing calls without render pipelines and tooltips through the screen.
  */
 final class Compat {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Helper");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
     private static volatile boolean pickerOpen;
 
     private Compat() {}
@@ -65,7 +65,7 @@ final class Compat {
                 pickerOpen = false;
                 if (result != null) done.accept(result);
             });
-        }, "Modpack Helper folder picker");
+        }, "Modpack Setup folder picker");
         t.setDaemon(true);
         t.start();
     }

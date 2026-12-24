@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * language. Each rule's text is passed through {@link SetupTexts#shaderTooltip(String)}, which gives the
  * translation from the helper's texts ({@code "shader.tooltips"} in {@code <lang>.json}, also from the config
  * folder) or leaves it as it is. Used by Iris's shader list and the setup screen alike. Applied only with
- * Shader Folder in a version this was made for (see MixinPlugin and vanilla-finest-helper.modules.properties).
+ * Shader Folder in a version this was made for (see MixinPlugin and modpack-setup.modules.properties).
  */
 @Mixin(targets = "com.spaceagle17.iris_shader_folder.functionality.ShaderTooltipSystem$TooltipRule", remap = false)
 public abstract class ShaderFolderTooltipMixin {

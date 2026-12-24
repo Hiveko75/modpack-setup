@@ -1,5 +1,5 @@
 {
-  "_comment": "Vanilla Finest setup screen texts. Copy this file to config/vanilla-finest-helper/setup/ (or <language>.json, e.g. hu_hu.json) to change the wording; a copy only needs the texts it changes. %s is filled in by the game, {key:<key binding id>} becomes the key's current name, {a:<key binding id>} the Hungarian article for it (a/az).",
+  "_comment": "Vanilla Finest setup screen texts. Copy this file to config/modpack-setup/setup/ (or <language>.json, e.g. hu_hu.json) to change the wording; a copy only needs the texts it changes. %s is filled in by the game, {key:<key binding id>} becomes the key's current name, {a:<key binding id>} the Hungarian article for it (a/az).",
 
   "icon.tooltip": "Vanilla Finest Setup",
   "button.back": "Back",
@@ -82,7 +82,7 @@
   "folders.files.any": "files",
   "pointer.name": "%s are in %s",
   "pointer.text": "%s are kept in this folder:",
-  "pointer.note": "Written by Modpack Helper and kept up to date: change the folder on the Vanilla Finest setup screen or in the mod's own settings.",
+  "pointer.note": "Written by Modpack Setup and kept up to date: change the folder on the Vanilla Finest setup screen or in the mod's own settings.",
 
   "look.profile": "Style: %s",
   "look.noprofiles": "No resource pack profiles found (Packed Packs).",

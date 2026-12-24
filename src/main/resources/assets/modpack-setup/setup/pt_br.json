@@ -74,7 +74,7 @@
   "folders.files.any": "os arquivos",
   "pointer.name": "%s estão em %s",
   "pointer.text": "%s são guardados nesta pasta:",
-  "pointer.note": "Criado pelo Modpack Helper e mantido atualizado: mude a pasta na tela de configuração do Vanilla Finest ou nas configurações do próprio mod.",
+  "pointer.note": "Criado pelo Modpack Setup e mantido atualizado: mude a pasta na tela de configuração do Vanilla Finest ou nas configurações do próprio mod.",
   "look.profile": "Estilo: %s",
   "look.noprofiles": "Nenhum perfil de pacotes de recursos encontrado (Packed Packs).",
   "look.profile.tooltip": "O perfil de pacotes de recursos: texturas, animações e sons.",
