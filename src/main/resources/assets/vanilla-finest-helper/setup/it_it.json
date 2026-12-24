@@ -27,7 +27,7 @@
   "settings.section.graphics": "Grafica",
   "settings.graphics_api": "API grafica: %s",
   "settings.voxy": "Voxy (terreno lontano): %s",
-  "settings.voxy.tooltip": "Voxy disegna il paesaggio ben oltre la distanza visiva. Si applica con ✔.",
+  "settings.voxy.tooltip": "Voxy disegna il paesaggio ben oltre la visibilità. Si applica con ✔.",
   "settings.voxy.vulkan": "Voxy funziona solo con OpenGL. Scegli OpenGL e riavvia il gioco per usarlo.",
   "settings.voxy.missing": "Voxy: non installato",
   "on": "SÌ",
@@ -93,7 +93,7 @@
   "ready.keybinds.profile": "profilo %s",
   "ready.keybinds.default": "i comandi di Minecraft",
   "ready.graphics": "Grafica",
-  "ready.graphics.value": "%s · %s · distanza visiva %s",
+  "ready.graphics.value": "%s · %s · visibilità %s",
   "ready.voxy.on": "Voxy attivo",
   "ready.voxy.off": "Voxy spento",
   "ready.voxy.missing": "niente Voxy",
@@ -112,7 +112,7 @@
   "ready.folders.mixed": "Cartelle diverse",
   "ready.look": "Aspetto",
   "ready.look.value": "%s, shader: %s",
-  "ready.hint": "Premi ✔ per applicare. Un'altra API grafica richiede un riavvio. Puoi riaprire questa schermata quando vuoi dall'icona delle impostazioni nella schermata principale o nel menu di pausa.",
+  "ready.hint": "Premi ✔ per applicare. Un'altra API grafica richiede un riavvio. Puoi riaprire questa schermata quando vuoi dall'icona delle impostazioni nel menù principale o nel menù di gioco.",
   "key.notset": "non assegnato",
   "key.or": " o "
 }

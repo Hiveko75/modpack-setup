@@ -112,7 +112,7 @@
   "ready.folders.mixed": "Carpetas distintas",
   "ready.look": "Aspecto",
   "ready.look.value": "%s, shaders: %s",
-  "ready.hint": "Pulsa ✔ para aplicar. Cambiar la API gráfica requiere reiniciar. Puedes volver a abrir esta pantalla cuando quieras con el icono de ajustes de la pantalla de título o del menú de pausa.",
+  "ready.hint": "Pulsa ✔ para aplicar. Cambiar la API gráfica requiere reiniciar. Puedes volver a abrir esta pantalla cuando quieras con el icono de ajustes del menú principal o del menú del juego.",
   "key.notset": "sin asignar",
   "key.or": " o "
 }

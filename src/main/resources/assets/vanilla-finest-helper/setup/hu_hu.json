@@ -120,7 +120,7 @@
   "ready.folders.mixed": "Különböző mappák",
   "ready.look": "Megjelenés",
   "ready.look.value": "%s, shaderek: %s",
-  "ready.hint": "A ✔ gombbal lépnek életbe. Másik grafikus API-hoz újraindítás kell. Ezt a képernyőt bármikor újra megnyithatod a beállítások ikonnal a kezdőképernyőn vagy a szünetmenüben.",
+  "ready.hint": "A ✔ gombbal lépnek életbe. Másik grafikus API-hoz újraindítás kell. Ezt a képernyőt bármikor újra megnyithatod a beállítások ikonnal a főmenüben vagy a játékmenüben.",
 
   "key.notset": "nincs beállítva",
   "key.or": " vagy "

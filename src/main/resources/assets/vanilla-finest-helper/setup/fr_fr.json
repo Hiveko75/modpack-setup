@@ -112,7 +112,7 @@
   "ready.folders.mixed": "Dossiers différents",
   "ready.look": "Apparence",
   "ready.look.value": "%s, shaders : %s",
-  "ready.hint": "Appuyez sur ✔ pour appliquer. Une autre API graphique demande un redémarrage. Vous pouvez rouvrir cet écran à tout moment avec l'icône des réglages sur l'écran titre ou dans le menu pause.",
+  "ready.hint": "Appuyez sur ✔ pour appliquer. Une autre API graphique demande un redémarrage. Vous pouvez rouvrir cet écran à tout moment avec l'icône des réglages dans le menu principal ou dans le menu du jeu.",
   "key.notset": "non assignée",
   "key.or": " ou "
 }
