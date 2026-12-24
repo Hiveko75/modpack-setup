@@ -5,6 +5,9 @@
 - **New name: Modpack Setup** (was Vanilla Finest Helper). The mod id is now `modpack-setup`, and the settings are in
   `config/modpack-setup.properties` and `config/modpack-setup/`. The old settings are taken over on the first start. When
   the old jar is still in the mods folder, only the new one is loaded. (24 Dec.)
+- **Resource pack profile after an update:** the first start after an update of the modpack applies the new version of the
+  profile you use, so new and renamed packs count at once. Packs you added yourself stay on. A list of your own that
+  fits no profile is not changed. (24 Dec, not tried in the game yet.)
 - **Setup screen texts** in 15 languages use the game's own words in more places, for example the main menu, the game
   menu and render distance. (24 Dec.)
 - **Mod icon of its own:** three switches on teal, in the pixel style of Convenience Tweaks, Presentation Tweaks and

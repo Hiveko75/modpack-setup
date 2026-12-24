@@ -11,6 +11,7 @@ import java.util.Optional;
 
 import com.google.gson.Gson;
 import io.github.hiveko.vanillafinest.helper.HelperSettings;
+import io.github.hiveko.vanillafinest.helper.ResourcePackUpdate;
 import io.github.hiveko.vanillafinest.helper.folders.Folders;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -58,6 +59,8 @@ public class HomeFolders implements PreLaunchEntrypoint {
 
     @Override
     public void onPreLaunch() {
+        FabricLoader fabric = FabricLoader.getInstance();
+        if (fabric.isModLoaded("packed_packs")) ResourcePackUpdate.run(fabric.getGameDir(), fabric.getConfigDir());
         try {
             run(FabricLoader.getInstance());
         } catch (RuntimeException | IOException e) {

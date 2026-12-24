@@ -90,6 +90,23 @@ Right before the game lists a world's data packs, the files named in
 `datapacks` folder into `datapacks-moved-by-vanilla-finest` in the world folder; nothing is deleted. The log says
 which file was moved. Without the list file nothing happens.
 
+## Resource pack profile after an update
+
+An update of the modpack replaces Packed Packs' profiles, but the packs that are switched on are in the game's
+`options.txt`, which belongs to the player. The modpack ships `config/packed_packs/__version.json` with version 0 as a
+signal, only in the main config folder, so that every update writes it. On the next start, before the game reads its
+options, Modpack Setup looks for the locked profile closest to the player's list, writes its packs into `options.txt`
+and sets the version to 1. Without this step Packed Packs would apply the default profile to everyone.
+
+- Packs the player added stay on, in their place. Packs of earlier modpack versions go: they are in
+  `modpack-setup.old-resource-packs.txt` in the jar (up to 24 December 2026) or in
+  `config/modpack-setup/known-resource-packs.txt`, which is written at every start.
+- A list that shares less than half with every profile, or fits a profile the player made better, is not changed.
+- Packs of the profile that the player had switched off are on again, as when the profile is selected by hand.
+- In a new instance Packed Packs applies the default profile itself.
+
+The file must not go into a modpack with a Modpack Setup (or Vanilla Finest Helper) that does not have this step.
+
 ## Version check
 
 A folder is only handled when its mod is installed in a version the module was made for, listed per
