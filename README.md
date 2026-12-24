@@ -73,7 +73,7 @@ screen (1280 → 2, 1920 → 3, 2560 → 4, 3840 → 6). It stays off while GUI 
 screen's slider then switches GUI Scaler's own automatic setting.
 
 The fixes for the packs' mods are a separate mod,
-[Vanilla Finest Fixes](https://github.com/Hiveko75/vanilla-finest-fixes), which is bound to the mod
+[Modpack Patches](https://github.com/Hiveko75/vanilla-finest-fixes), which is bound to the mod
 versions each pack ships.
 
 ## Data packs of other pack versions (all versions)
