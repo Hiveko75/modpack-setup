@@ -3,7 +3,7 @@
 ## 1.1.0
 
 - **Mod icon of its own:** three switches on teal, in the pixel style of Convenience Tweaks, Presentation Tweaks and
-  Keycaps, in place of the modpack's grass block. (22 Dec.)
+  Keycaps, in place of the modpack's grass block. (24 Dec.)
 - **Smooth Edges switches Presentation Tweaks' FXAA**, on every Minecraft version. It only knew Hiveko's builds of
   Salt's Anti Aliasing, which the packs no longer have, so the button had disappeared. On means High; Medium, chosen
   in Presentation Tweaks' own settings, stays as long as the switch is not touched. (23 Dec.)
