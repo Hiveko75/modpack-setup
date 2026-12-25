@@ -2,6 +2,13 @@
 
 ## 1.1.0
 
+- **Worlds, desktop and documents folders with the Modrinth App on macOS and Linux:** the app (seen in 0.25.1) gives
+  the game a home folder of its own, also with its sandbox off. One World Folder then looked for the worlds inside
+  the app's data and its button only showed "Cannot find custom saves location", and the Minecraft, Desktop and
+  Documents choices on the setup screen's Folders page pointed there as well. The user's real home folder is used
+  now, and One World Folder's worlds folder setting is filled in when it is still automatic. A folder you set
+  yourself is kept. Nothing changes with the app's sandbox on, or on Windows. (25 Dec. Tested outside the
+  game, the account lookup on Linux only; not tried in the game yet, and not on a Mac.)
 - **New name: Modpack Setup** (was Vanilla Finest Helper). The mod id is now `modpack-setup`, and the settings are in
   `config/modpack-setup.properties` and `config/modpack-setup/`. The old settings are taken over on the first start. When
   the old jar is still in the mods folder, only the new one is loaded. (24 Dec.)

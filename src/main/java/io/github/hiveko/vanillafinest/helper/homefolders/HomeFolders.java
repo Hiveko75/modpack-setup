@@ -38,7 +38,10 @@ import org.slf4j.LoggerFactory;
  * Flashback Settings is not installed, and Axiom's blueprints ({@code <minecraft>/axiom/blueprints},
  * Axiom's own setting); see {@link #folders()}.
  * The Minecraft folder is found the same way One World Folder finds it (%APPDATA%\.minecraft on
- * Windows, ~/Library/Application Support/minecraft on macOS, ~/.minecraft on Linux).
+ * Windows, ~/Library/Application Support/minecraft on macOS, ~/.minecraft on Linux), but under the user's
+ * real home folder when the launcher gave the game another one ({@link RealHome}). One World Folder itself
+ * gets the real worlds folder in that case ({@link OneWorldFolderPath}), on every start and whether this
+ * module is on or off.
  *
  * <p><b>Off by default</b> (since 1.1.1): folders stay in the instance (the mods' own defaults) unless
  * {@value #ENABLED_KEY}{@code =true} is set in {@code config/modpack-setup.properties}. Instances
@@ -61,6 +64,7 @@ public class HomeFolders implements PreLaunchEntrypoint {
     public void onPreLaunch() {
         FabricLoader fabric = FabricLoader.getInstance();
         if (fabric.isModLoaded("packed_packs")) ResourcePackUpdate.run(fabric.getGameDir(), fabric.getConfigDir());
+        if (fabric.isModLoaded("oneworldfolder")) OneWorldFolderPath.run(fabric.getConfigDir(), RealHome.redirected(), minecraftFolder());
         try {
             run(FabricLoader.getInstance());
         } catch (RuntimeException | IOException e) {
@@ -149,10 +153,10 @@ public class HomeFolders implements PreLaunchEntrypoint {
         }
     }
 
-    /** The launcher's Minecraft folder, as One World Folder detects it; null on an unknown system. */
+    /** The launcher's Minecraft folder, as One World Folder detects it, under the real home folder; null on an unknown system. */
     public static Path minecraftFolder() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        String userHome = System.getProperty("user.home", "");
+        String userHome = RealHome.get();
         try {
             if (os.contains("win")) {
                 String appData = System.getenv("APPDATA");

@@ -142,6 +142,14 @@ mods at the player's shared Minecraft folder, so all instances use the same fold
 - `<minecraft>` is the launcher's Minecraft folder, found the way One World Folder finds it:
   `%APPDATA%\.minecraft` on Windows, `~/Library/Application Support/minecraft` on macOS,
   `~/.minecraft` on Linux. If it does not exist, nothing is changed.
+- **When the launcher moves the home folder:** the Modrinth App (seen in 0.25.1) starts the game on macOS and Linux
+  with a home folder of its own, `<app folder>/instance-data/home`, also with its sandbox off. `~` then means the
+  user's real home folder here: the one the system keeps for the account. With the app's sandbox on nothing is
+  changed, because the real home folder is closed to the game there. In the same case One World Folder, which
+  would look for the worlds inside the app's data and show "Cannot find custom saves location", gets the real
+  folder: `external_saves_directory` in `config/oneworldfolder/oneworldfolder.json` is set to `<minecraft>/saves`
+  as long as it is missing or still `--auto-detect`. That happens on every start, also with this module off,
+  and never replaces a folder you wrote there yourself.
 - It runs once per instance, before the mods read their settings, and leaves the file
   `config/modpack-setup.home-folders.done`. After that it never changes these settings
   again. Delete that file to let it run once more.

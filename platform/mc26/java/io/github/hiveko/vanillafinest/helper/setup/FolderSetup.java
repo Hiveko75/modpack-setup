@@ -19,6 +19,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.hiveko.vanillafinest.helper.folders.Folders;
 import io.github.hiveko.vanillafinest.helper.homefolders.HomeFolders;
+import io.github.hiveko.vanillafinest.helper.homefolders.RealHome;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
@@ -331,10 +332,11 @@ final class FolderSetup {
 
     /**
      * The user's real Desktop or Documents folder: Windows' known folders (follows OneDrive backup and moved
-     * folders), the XDG user folders on Linux (may be localised), ~/Desktop and ~/Documents otherwise.
+     * folders), the XDG user folders on Linux (may be localised), ~/Desktop and ~/Documents otherwise. The
+     * home folder is the user's real one, also when the launcher gave the game another ({@code RealHome}).
      */
     static Path userFolder(boolean desktop) {
-        String home = System.getProperty("user.home", "");
+        String home = RealHome.get();
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         if (os.contains("win")) {
             try {
