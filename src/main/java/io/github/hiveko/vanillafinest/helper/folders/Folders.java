@@ -105,13 +105,12 @@ public final class Folders {
         return value(folder);
     }
 
-    public static void set(Folder folder, String value) {
+    /** False when the setting could not be changed (the log says why). */
+    public static boolean set(Folder folder, String value) {
         String text = value == null ? "" : value.trim();
-        if (folder == AXIOM) {
-            setAxiomCustomPath(text);
-            return;
-        }
+        if (folder == AXIOM) return setAxiomCustomPath(text);
         HelperSettings.set(folder.key, text);
+        return true;
     }
 
     // ---- Axiom: its own "blueprint.customPath" setting in config/axiom/axiom.json ----
@@ -161,19 +160,19 @@ public final class Folders {
         }
     }
 
-    private static void setAxiomCustomPath(String text) {
+    private static boolean setAxiomCustomPath(String text) {
         if (!text.isEmpty()) {
             try {
                 Files.createDirectories(Paths.get(text));
             } catch (InvalidPathException | IOException | SecurityException e) {
                 LOGGER.warn("Axiom blueprints: cannot create the folder \"{}\" ({}); not changed", text, e.toString());
-                return;
+                return false;
             }
         }
         JsonObject json = readAxiomConfig();
-        if (json == null) return;
+        if (json == null) return false;
         JsonElement part = json.get("blueprint");
-        if (part != null && !part.isJsonObject()) return;
+        if (part != null && !part.isJsonObject()) return false;
         JsonObject blueprint = part == null ? new JsonObject() : part.getAsJsonObject();
         blueprint.addProperty("customPath", text);
         if (part == null) json.add("blueprint", blueprint);
@@ -183,7 +182,7 @@ public final class Folders {
             Files.writeString(file, GSON.toJson(json) + "\n", StandardCharsets.UTF_8);
         } catch (IOException e) {
             LOGGER.warn("Axiom blueprints: cannot write {} ({})", file, e.toString());
-            return;
+            return false;
         }
         // When Axiom is already running, also change its settings in memory, so it does not write the old
         // value back when it saves its settings. The folder itself changes after a restart.
@@ -197,6 +196,7 @@ public final class Folders {
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             // Axiom not there or different: the file is enough.
         }
+        return true;
     }
 
     /** Flashback and screenshots: the folder to use instead of the own one, created if needed; null for the own one. */

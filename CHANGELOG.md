@@ -2,13 +2,29 @@
 
 ## 1.1.0
 
+- **Replay folder on 26.1.2:** the Folders page has the Flashback replays again. Flashback 0.43.6 was not on the list of
+  versions the module accepts there. (30 Dec, not tried in the game yet.)
+- **Resource pack profile after an update, two corrections:** packs of the profile that are made for another Minecraft
+  version, like some in Bare Bones, stay on when an update adds or renames them; the game took them off. And a list that
+  fits a profile you saved yourself as well as one of the modpack's counts as yours and is not changed. (30 Dec, not
+  tried in the game yet.)
+- **Windows paths in `config/modpack-setup.properties`:** a folder written by hand with single backslashes, like
+  `C:\users\me\Pictures`, is read as it was meant. Before, it was ignored or the whole file could not be read. (30 Dec.)
+- **Your files are left alone in more cases (30 Dec):**
+  - a settings file of Screenshot Gallery, Litematica or Flashback Settings that cannot be read is no longer written over
+    when a folder is chosen;
+  - a file of yours with the same name as the shortcut to a folder is not replaced or removed;
+  - a data pack moved out of a world no longer replaces a different one of the same name that was moved out earlier.
+- **Screenshot folder on 1.21.11 without Screenshot Gallery:** the setting had no effect there. (30 Dec, not tried in the
+  game yet.)
+- **Fabric API is required**, as the setup screen does not work without it. The modpacks have it. (30 Dec.)
 - **Worlds, desktop and documents folders with the Modrinth App on macOS and Linux:** the app (seen in 0.25.1) gives
   the game a home folder of its own, also with its sandbox off. One World Folder then looked for the worlds inside
   the app's data and its button only showed "Cannot find custom saves location", and the Minecraft, Desktop and
   Documents choices on the setup screen's Folders page pointed there as well. The user's real home folder is used
   now, and One World Folder's worlds folder setting is filled in when it is still automatic. A folder you set
-  yourself is kept. Nothing changes with the app's sandbox on, or on Windows. (25 Dec. Tested outside the
-  game, the account lookup on Linux only; not tried in the game yet, and not on a Mac.)
+  yourself is kept. Nothing changes with the app's sandbox on, or on Windows. (25 Dec. The worlds folder was tried in
+  the game on a Mac; the folder choices and Linux were not yet.)
 - **New name: Modpack Setup** (was Vanilla Finest Helper). The mod id is now `modpack-setup`, and the settings are in
   `config/modpack-setup.properties` and `config/modpack-setup/`. The old settings are taken over on the first start. When
   the old jar is still in the mods folder, only the new one is loaded. (24 Dec.)

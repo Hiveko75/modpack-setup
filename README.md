@@ -88,7 +88,8 @@ example a 26.1.2 world with "DnT Stronghold Overhaul LITE" in 26.3, which has th
 Right before the game lists a world's data packs, the files named in
 `config/modpack-setup/retired-datapacks.txt` (one per line, from the modpack) are moved from the world's
 `datapacks` folder into `datapacks-moved-by-vanilla-finest` in the world folder; nothing is deleted. The log says
-which file was moved. Without the list file nothing happens.
+which file was moved. Without the list file nothing happens. When a different file of the same name was moved out
+earlier, both are kept (`Name (2).zip`).
 
 ## Resource pack profile after an update
 
@@ -101,7 +102,10 @@ and sets the version to 1. Without this step Packed Packs would apply the defaul
 - Packs the player added stay on, in their place. Packs of earlier modpack versions go: they are in
   `modpack-setup.old-resource-packs.txt` in the jar (up to 24 December 2026) or in
   `config/modpack-setup/known-resource-packs.txt`, which is written at every start.
-- A list that shares less than half with every profile, or fits a profile the player made better, is not changed.
+- A list that shares less than half with every profile, or fits a profile the player made at least as well, is not
+  changed.
+- The game drops a pack made for another Minecraft version from the list unless `incompatibleResourcePacks` in
+  `options.txt` names it too. The profile's packs are all added there; the game takes the ones that fit off again.
 - Packs of the profile that the player had switched off are on again, as when the profile is selected by hand.
 - In a new instance Packed Packs applies the default profile itself.
 
@@ -116,12 +120,12 @@ the log says why (`Flashback replays module off: made for Flashback 0.43.6, foun
 
 | Minecraft | Flashback | Axiom |
 |---|---|---|
-| 26.4 | 0.43.6 | 6.1.x |
-| 26.3 | 0.43.6 | 6.1.x |
-| 26.2 | 0.43.6 | 6.1.x |
-| 26.1.2 | 0.43.3 | 6.1.x |
-| 1.21.11 | 0.39.10 | 6.1.x |
-| 1.21.1 | 0.39.10 | 6.1.x |
+| 26.4 | 0.43.6, 0.50.x | 6.1.x, 6.2.x |
+| 26.3 | 0.43.6, 0.50.x | 6.1.x, 6.2.x |
+| 26.2 | 0.43.6 | 6.1.x, 6.2.x |
+| 26.1.2 | 0.43.3, 0.43.6 | 6.1.x, 6.2.x |
+| 1.21.11 | 0.39.10 | 6.1.x, 6.2.x |
+| 1.21.1 | 0.39.10 | 6.1.x, 6.2.x |
 
 ## Home folders module (first start of an instance, off by default)
 
@@ -166,9 +170,9 @@ More folders Modpack Setup sets:
 
 | Mod | Folder | How | Versions |
 |---|---|---|---|
-| Flashback (without Flashback Settings) | where replays are saved and listed | Flashback has no setting, so Modpack Setup redirects `Flashback.getReplayFolder`; the folder is `folder.flashback.replays` in `config/modpack-setup.properties` | 0.43.6, 0.43.3, 0.39.10 |
-| Axiom | blueprint folder | Axiom's own setting: `customPath` in the `blueprint` part of `config/axiom/axiom.json` (Axiom reads it once at start-up; the folder must exist, Modpack Setup creates it) | 6.1.x |
-| Minecraft (without Screenshot Gallery) | where screenshots are saved | the game has no setting, so Modpack Setup redirects its save step (`Screenshot.grab`: `lambda$grab$2` on 26.4, 26.3, 26.2, 1.21.11, `lambda$grab$0` on 26.1.2, `_grab` on 1.21.1); the folder is `folder.screenshots` in `config/modpack-setup.properties` | all versions |
+| Flashback (without Flashback Settings) | where replays are saved and listed | Flashback has no setting, so Modpack Setup redirects `Flashback.getReplayFolder`; the folder is `folder.flashback.replays` in `config/modpack-setup.properties` | see the table above |
+| Axiom | blueprint folder | Axiom's own setting: `customPath` in the `blueprint` part of `config/axiom/axiom.json` (Axiom reads it once at start-up; the folder must exist, Modpack Setup creates it) | 6.1.x, 6.2.x |
+| Minecraft (without Screenshot Gallery) | where screenshots are saved | the game has no setting, so Modpack Setup redirects its save step (`Screenshot.grab`: `lambda$grab$2` on 26.4, 26.3, 26.2, `lambda$grab$0` on 26.1.2, `method_68157` on 1.21.11, `_grab` on 1.21.1); the folder is `folder.screenshots` in `config/modpack-setup.properties` | all versions |
 | Essential (without Screenshot Gallery) | the folder Essential's Screenshot Manager shows | Essential has no setting either; Modpack Setup redirects `HelpersKt.getScreenshotFolder` to the same folder | 26.3; Essential 1.5.x |
 
 - Empty means the mod's own folder in the instance (`flashback/replays`, `config/axiom/blueprints`); any
@@ -176,9 +180,9 @@ More folders Modpack Setup sets:
 - When switched on, the Home folders module sets both to the shared Minecraft folder once (see
   above). For Axiom, a folder already set in Axiom's settings is kept. By default both stay empty
   (the instance's own folders).
-- **No settings screen of its own:** the setup screen (not built yet) will set these folders, and Mod
-  Menu's Configure button for Modpack Setup will open that same setup screen. Until then the folders are
-  set in the files above; Axiom's own settings screen shows and changes the same Axiom setting.
+- The setup screen's Folders page sets these folders; Mod Menu's Configure button for Modpack Setup opens the same
+  screen. Axiom's own settings screen shows and changes the same Axiom setting.
+- In the file, a Windows path can be written with `/`, with `\\` or with single backslashes.
 - Flashback reads the setting each time (a change counts at once); Axiom only at start-up.
 - Screenshots without Screenshot Gallery: new screenshots go to the new folder at once. With Essential (26.3),
   its Screenshot Manager picks up the folder when the game starts, so it shows the new folder after a restart (the
@@ -229,7 +233,7 @@ short list of renames (`GuiGraphicsExtractor` → `GuiGraphics`, `extractRenderS
 `platform/mc26.4/mc26-renames.txt`: screens draw with only the `GuiGraphicsExtractor` there (mouse position and
 partial tick come from it), and the in-world separator ids are taken from `Compat`.
 
-Client-side only. Settings are in `config/modpack-setup.properties`.
+Client-side only, needs Fabric API. Settings are in `config/modpack-setup.properties`.
 
 ## Source and licence
 

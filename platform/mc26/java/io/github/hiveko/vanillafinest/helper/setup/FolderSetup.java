@@ -176,7 +176,10 @@ final class FolderSetup {
 
     // ---------------------------------------------------------------- writing
 
-    /** Writes one folder setting ("" = the mod's own folder). The folder is created first. */
+    /**
+     * Writes one folder setting ("" = the mod's own folder). The folder is created first. When a mod's settings file
+     * has to be changed directly and cannot be read, it is left as it is: it may hold all of that mod's settings.
+     */
     static void write(Row row, String value) {
         String text = value == null ? "" : value.trim();
         if (!text.isEmpty()) {
@@ -192,16 +195,18 @@ final class FolderSetup {
                 case SCREENSHOTS -> writeScreenshots(text);
                 case SCHEMATICS -> writeSchematics(text);
                 case REPLAYS -> writeReplays(text);
-                case BLUEPRINTS -> Folders.set(Folders.AXIOM, text);
+                case BLUEPRINTS -> {
+                    if (!Folders.set(Folders.AXIOM, text)) return; // the log says why
+                }
             }
             LOGGER.info("Setup screen: {} folder is {}", row, text.isEmpty() ? "the mod's own folder in this instance" : text);
             FolderLinks.update(row, text);
-        } catch (RuntimeException | LinkageError e) {
+        } catch (IOException | RuntimeException | LinkageError e) {
             LOGGER.warn("Setup screen: cannot change the {} folder ({})", row, e.toString());
         }
     }
 
-    private static void writeScreenshots(String text) {
+    private static void writeScreenshots(String text) throws IOException {
         if (!FabricLoader.getInstance().isModLoaded("screenshotgallery")) {
             Folders.set(Folders.SCREENSHOTS, text);
             return;
@@ -217,13 +222,12 @@ final class FolderSetup {
             }
         }
         Path file = config().resolve("screenshotgallery.json");
-        JsonObject json = readJson(file);
-        if (json == null) json = new JsonObject();
+        JsonObject json = readForChange(file);
         json.addProperty("customScreenshotDir", text);
         writeJson(file, json);
     }
 
-    private static void writeSchematics(String text) {
+    private static void writeSchematics(String text) throws IOException {
         try {
             Class<?> generic = Class.forName("fi.dy.masa.litematica.config.Configs$Generic");
             Object enabled = generic.getField("CUSTOM_SCHEMATIC_BASE_DIRECTORY_ENABLED").get(null);
@@ -233,9 +237,10 @@ final class FolderSetup {
             Class.forName("fi.dy.masa.litematica.config.Configs").getMethod("saveToFile").invoke(null);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Path file = config().resolve("litematica.json");
-            JsonObject json = readJson(file);
-            if (json == null) json = new JsonObject();
-            JsonObject g = json.has("Generic") && json.get("Generic").isJsonObject() ? json.getAsJsonObject("Generic") : new JsonObject();
+            JsonObject json = readForChange(file);
+            JsonElement part = json.get("Generic");
+            if (part != null && !part.isJsonObject()) throw new IOException("\"Generic\" in " + file + " is not readable; left as it is");
+            JsonObject g = part == null ? new JsonObject() : part.getAsJsonObject();
             g.addProperty("customSchematicBaseDirectoryEnabled", !text.isEmpty());
             g.addProperty("customSchematicBaseDirectory", text);
             json.add("Generic", g);
@@ -243,7 +248,7 @@ final class FolderSetup {
         }
     }
 
-    private static void writeReplays(String text) {
+    private static void writeReplays(String text) throws IOException {
         if (!FabricLoader.getInstance().isModLoaded("flashback-settings")) {
             Folders.set(Folders.FLASHBACK, text);
             return;
@@ -256,8 +261,7 @@ final class FolderSetup {
             fs.getMethod("saveConfig").invoke(instance);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Path file = config().resolve("flashbacksettings.json");
-            JsonObject json = readJson(file);
-            if (json == null) json = new JsonObject();
+            JsonObject json = readForChange(file);
             json.addProperty("replayFolder", text);
             writeJson(file, json);
         }
@@ -396,12 +400,16 @@ final class FolderSetup {
         }
     }
 
-    private static void writeJson(Path file, JsonObject json) {
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(json) + "\n", StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            LOGGER.warn("Setup screen: cannot write {} ({})", file, e.toString());
-        }
+    /** The settings file (or the modpack's default for it, or an empty one when there is none) to change and write back. */
+    private static JsonObject readForChange(Path file) throws IOException {
+        JsonObject json = readJson(file);
+        if (json != null) return json;
+        if (Files.exists(file)) throw new IOException(file + " is not readable; left as it is");
+        return new JsonObject();
+    }
+
+    private static void writeJson(Path file, JsonObject json) throws IOException {
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, GSON.toJson(json) + "\n", StandardCharsets.UTF_8);
     }
 }

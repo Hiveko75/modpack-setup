@@ -63,6 +63,7 @@ public class HomeFolders implements PreLaunchEntrypoint {
     @Override
     public void onPreLaunch() {
         FabricLoader fabric = FabricLoader.getInstance();
+        HelperSettings.takeOverOldFiles(); // first: the next step can make the new folder, and then the old one stays behind
         if (fabric.isModLoaded("packed_packs")) ResourcePackUpdate.run(fabric.getGameDir(), fabric.getConfigDir());
         if (fabric.isModLoaded("oneworldfolder")) OneWorldFolderPath.run(fabric.getConfigDir(), RealHome.redirected(), minecraftFolder());
         try {

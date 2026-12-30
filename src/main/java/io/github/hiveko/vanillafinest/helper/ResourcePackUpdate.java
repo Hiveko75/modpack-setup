@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -37,7 +38,9 @@ import org.slf4j.LoggerFactory;
  * <ul>
  *   <li>Packs the player added stay on, above the same pack as before or at the very top. Packs that came with an earlier version of the
  *       modpack go: they are in {@link #OLD_PACKS}, or in {@link #KNOWN_PACKS}, written at every start.</li>
- *   <li>A list that fits no profile of the modpack, or fits a profile of the player's own better, is not changed.</li>
+ *   <li>A list that fits no profile of the modpack, or fits a profile of the player's own at least as well, is not changed.</li>
+ *   <li>The game drops a pack made for another Minecraft version from the list, unless options.txt also names it as
+ *       accepted. The profile's packs are therefore all named there; the game itself takes the ones that fit off again.</li>
  *   <li>Without a list in options.txt (a new instance) nothing is done, and Packed Packs applies the default.</li>
  * </ul>
  */
@@ -48,6 +51,8 @@ public final class ResourcePackUpdate {
     /** In the config folder: the packs the modpack's profiles named at the last start. */
     private static final String KNOWN_PACKS = "modpack-setup/known-resource-packs.txt";
     private static final String KEY = "resourcePacks:";
+    /** In options.txt: the packs that stay on although they are made for another Minecraft version. */
+    private static final String ACCEPTED_KEY = "incompatibleResourcePacks:";
     private static final String SUFFIX = ".profile.json";
     /** At least this much of a list must be the same as a profile to count as that profile. */
     private static final double CLOSE_ENOUGH = 0.5;
@@ -95,19 +100,16 @@ public final class ResourcePackUpdate {
             throws IOException {
         if (!Files.isRegularFile(options)) return false;
         String text = Files.readString(options);
-        int start = text.startsWith(KEY) ? 0 : text.indexOf("\n" + KEY) + 1;
-        if (start == 0 && !text.startsWith(KEY)) return false;
-        int from = start + KEY.length();
-        int to = from;
-        while (to < text.length() && text.charAt(to) != '\n' && text.charAt(to) != '\r') to++;
-        Set<String> now = new LinkedHashSet<>();
-        for (JsonElement e : JsonParser.parseString(text.substring(from, to)).getAsJsonArray()) now.add(e.getAsString());
+        Set<String> now = list(text, KEY);
+        if (now == null) return false;
 
         Profile best = null;
         double bestScore = 0;
         for (Profile p : profiles) {
             double score = likeness(now, p, known);
-            if (score > bestScore) {
+            // as close to a profile of the player's own (a copy in another order, for example): it is theirs
+            boolean own = best != null && score == bestScore && best.fromModpack() && !p.fromModpack();
+            if (score > bestScore || own) {
                 best = p;
                 bestScore = score;
             }
@@ -121,9 +123,12 @@ public final class ResourcePackUpdate {
         earlier.addAll(oldPacks());
         if (Files.isRegularFile(remembered)) earlier.addAll(Files.readAllLines(remembered));
         List<String> packs = withOwnPacks(now, best.packs(), earlier);
-        if (!packs.equals(new ArrayList<>(now))) {
-            write(options, text.substring(0, from) + GSON.toJson(packs) + text.substring(to));
-        }
+        String updated = packs.equals(new ArrayList<>(now)) ? text : withList(text, KEY, packs);
+        Set<String> before = list(text, ACCEPTED_KEY);
+        Set<String> accepted = before == null ? new LinkedHashSet<>() : new LinkedHashSet<>(before);
+        for (String id : best.packs()) if (id.startsWith("file/")) accepted.add(id);
+        if (!accepted.equals(before)) updated = withList(updated, ACCEPTED_KEY, accepted);
+        if (!updated.equals(text)) write(options, updated);
         Path settings = packedPacks.resolve("config.json");
         if (Files.isRegularFile(settings)) { // Packed Packs opens with this profile
             String json = Files.readString(settings);
@@ -132,6 +137,35 @@ public final class ResourcePackUpdate {
         }
         LOGGER.info("Resource pack profile: \"{}\" applied again after an update of the modpack", best.id());
         return true;
+    }
+
+    /** Where the value of a key starts in options.txt, or -1 without the key. */
+    private static int valueStart(String text, String key) {
+        if (text.startsWith(key)) return key.length();
+        int line = text.indexOf("\n" + key);
+        return line < 0 ? -1 : line + 1 + key.length();
+    }
+
+    private static int lineEnd(String text, int from) {
+        int to = from;
+        while (to < text.length() && text.charAt(to) != '\n' && text.charAt(to) != '\r') to++;
+        return to;
+    }
+
+    /** A list in options.txt, in its order; null without the key. */
+    private static Set<String> list(String text, String key) {
+        int from = valueStart(text, key);
+        if (from < 0) return null;
+        Set<String> out = new LinkedHashSet<>();
+        for (JsonElement e : JsonParser.parseString(text.substring(from, lineEnd(text, from))).getAsJsonArray()) out.add(e.getAsString());
+        return out;
+    }
+
+    /** options.txt with another value for a list; a key that is not there yet goes above the first line. */
+    private static String withList(String text, String key, Collection<String> value) {
+        int from = valueStart(text, key);
+        if (from < 0) return key + GSON.toJson(value) + "\n" + text;
+        return text.substring(0, from) + GSON.toJson(value) + text.substring(lineEnd(text, from));
     }
 
     /** 1 when both have the same packs, 0 when none; packs the profiles do not know don't count for the modpack's. */
@@ -217,7 +251,8 @@ public final class ResourcePackUpdate {
         }
     }
 
-    private static void write(Path file, String text) throws IOException {
+    /** Through a file next to it, so that a write that fails half way leaves the old file whole. */
+    static void write(Path file, String text) throws IOException {
         Files.createDirectories(file.getParent());
         Path temp = file.resolveSibling(file.getFileName() + ".modpack-setup.tmp");
         Files.writeString(temp, text);
