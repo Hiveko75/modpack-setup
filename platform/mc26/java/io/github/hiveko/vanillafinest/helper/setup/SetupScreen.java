@@ -153,7 +153,7 @@ public class SetupScreen extends Screen {
 
     private static Look.Shader sameFile(List<Look.Shader> list, Look.Shader s) {
         if (s == null) return null;
-        for (Look.Shader x : list) if (x.none() == s.none() && (s.none() || x.file().equals(s.file()))) return x;
+        for (Look.Shader x : list) if (x.isNone() == s.isNone() && (s.isNone() || x.file().equals(s.file()))) return x;
         return null;
     }
 
@@ -858,7 +858,7 @@ public class SetupScreen extends Screen {
 
     /** The shader's tooltip text: Iris Shader Folder's (the pack's own description and the pack's text). */
     private static String shaderTip(Look.Shader s) {
-        if (s == null || s.none()) return SetupTexts.has("shader.none.desc") ? SetupTexts.format("shader.none.desc") : "";
+        if (s == null || s.isNone()) return SetupTexts.has("shader.none.desc") ? SetupTexts.format("shader.none.desc") : "";
         return s.tooltip();
     }
 
@@ -883,7 +883,7 @@ public class SetupScreen extends Screen {
 
     /** The shader's name as Iris's list shows it, with Iris Shader Folder's colours (§ codes). */
     private static String shaderName(Look.Shader s) {
-        if (s == null || s.none()) return SetupTexts.format("shader.none");
+        if (s == null || s.isNone()) return SetupTexts.format("shader.none");
         return s.name();
     }
 

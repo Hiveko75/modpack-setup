@@ -87,9 +87,9 @@ If it does not load with this Minecraft version, the world cannot be opened ("Fa
 example a 26.1.2 world with "DnT Stronghold Overhaul LITE" in 26.3, which has the full "DnT Stronghold Overhaul".
 Right before the game lists a world's data packs, the files named in
 `config/modpack-setup/retired-datapacks.txt` (one per line, from the modpack) are moved from the world's
-`datapacks` folder into `datapacks-moved-by-vanilla-finest` in the world folder; nothing is deleted. The log says
-which file was moved. Without the list file nothing happens. When a different file of the same name was moved out
-earlier, both are kept (`Name (2).zip`).
+`datapacks` folder into `datapacks-moved-by-vanilla-finest` in the world folder. The log says which file was moved.
+Without the list file nothing happens. When a different file of the same name was moved out earlier, both are kept
+(`Name (2).zip`); when it is exactly the same file, one copy is kept there.
 
 ## Resource pack profile after an update
 
@@ -104,6 +104,8 @@ and sets the version to 1. Without this step Packed Packs would apply the defaul
   `config/modpack-setup/known-resource-packs.txt`, which is brought up to date at every start. When an update of the
   list fails, that file keeps the packs of the earlier version as well, until an update of the modpack works. A pack of the
   earlier version that you add back in that time may be switched off by that update.
+- When `__version.json` is missing or damaged, your list stays as it is, also when that hides an update; the next update
+  applies the profile again. Only a version of 0 counts as an update.
 - A list that shares less than half with every profile, or fits a profile the player made at least as well, is not
   changed.
 - The game drops a pack made for another Minecraft version from the list unless `incompatibleResourcePacks` in
@@ -180,7 +182,8 @@ More folders Modpack Setup sets:
 - Empty means the mod's own folder in the instance (`flashback/replays`, `config/axiom/blueprints`); any
   other value is the folder to use (a full path).
 - When switched on, the Home folders module sets both to the shared Minecraft folder once (see
-  above). For Axiom, a folder already set in Axiom's settings is kept. By default both stay empty
+  above). For Axiom, a folder already set in Axiom's settings is kept. When Axiom's folder cannot be set, it is tried again
+  at the next start, unless you have changed it by then. By default both stay empty
   (the instance's own folders).
 - The setup screen's Folders page sets these folders; Mod Menu's Configure button for Modpack Setup opens the same
   screen. Axiom's own settings screen shows and changes the same Axiom setting.
@@ -190,7 +193,10 @@ More folders Modpack Setup sets:
   `/` when the name after the server starts with `#`, `!` or `=`, or with a small `u` followed by four characters from
   0-9, a-f or A-F, like `uA1b2team`.
 - When `config/modpack-setup.properties` cannot be read or written, the two folders kept in it stay as they were, whatever
-  is chosen on the setup screen. The log says so.
+  is chosen on the setup screen. The log says so. Settings you change in the file while the game is running
+  are kept when the setup screen saves; comments in the file are not.
+- The shortcut the setup screen leaves in the modpack's folder is only replaced or removed while it is exactly as
+  Modpack Setup made it. One you changed, or another file with its name, stays.
 - Flashback reads the setting each time (a change counts at once); Axiom only at start-up.
 - Screenshots without Screenshot Gallery: new screenshots go to the new folder at once. With Essential (26.3),
   its Screenshot Manager picks up the folder when the game starts, so it shows the new folder after a restart (the

@@ -22,7 +22,7 @@ import net.fabricmc.loader.api.ModContainer;
  */
 public final class ModuleCheck {
     static final String FILE = "modpack-setup.modules.properties";
-    private static final Pattern NUMBER = Pattern.compile("\\d+(\\.\\d+)*");
+    private static final Pattern NUMBER = Pattern.compile("\\d++(?:\\.\\d++)*+");
     private static Properties spec;
 
     private ModuleCheck() {}

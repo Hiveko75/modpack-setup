@@ -98,14 +98,15 @@ final class KeyboardLayouts {
 
     // ---------------------------------------------------------------- macOS
 
-    private static final Pattern MAC_LAYOUT = Pattern.compile("\"?KeyboardLayout Name\"?\\s*=\\s*\"?([^\";]+)\"?;");
+    /** Names of up to 200 characters, so that a list that is cut off is not searched to its end each time. */
+    private static final Pattern MAC_LAYOUT = Pattern.compile("KeyboardLayout Name\"?+\\s*+=\\s*+\"?+([^\";]{1,200}+)\"?+;");
 
     private static void mac(Set<Locale> out) {
         String text = run("defaults", "read", "com.apple.HIToolbox", "AppleEnabledInputSources");
         Matcher m = MAC_LAYOUT.matcher(text);
         while (m.find()) {
             // "Hungarian", "German", "Swiss French", "Hungarian - QWERTY"
-            String name = m.group(1).strip().split("\\s+[-–]\\s+")[0];
+            String name = withoutVariant(m.group(1).strip());
             Locale found = byEnglishName(name);
             if (found != null) out.add(found);
         }
@@ -113,6 +114,17 @@ final class KeyboardLayouts {
         if (text.contains("inputmethod.TCIM")) out.add(Locale.of("zh", "TW"));
         if (text.contains("inputmethod.Kotoeri") || text.contains("inputmethod.Japanese")) out.add(Locale.of("ja"));
         if (text.contains("inputmethod.Korean")) out.add(Locale.of("ko"));
+    }
+
+    /** "Hungarian - QWERTY" -> "Hungarian": the part before the first hyphen or en dash with a space on both sides. */
+    private static String withoutVariant(String name) {
+        for (int i = 1; i < name.length() - 1; i++) {
+            boolean dash = name.charAt(i) == '-' || name.charAt(i) == '–';
+            if (dash && Character.isWhitespace(name.charAt(i - 1)) && Character.isWhitespace(name.charAt(i + 1))) {
+                return name.substring(0, i).strip();
+            }
+        }
+        return name;
     }
 
     /** "Hungarian" -> hu, also as the last word ("Swiss German" -> de); layouts like "ABC" or "U.S." match nothing. */

@@ -42,7 +42,7 @@ final class Look {
     record Shader(String file, String name, String tooltip) {
         static final Shader NONE = new Shader("", "", "");
 
-        boolean none() {
+        boolean isNone() {
             return file.isEmpty();
         }
     }
@@ -191,7 +191,7 @@ final class Look {
         boolean on = Integrations.Iris.enabled();
         String pack = Integrations.Iris.pack();
         for (Shader s : offered) {
-            if (s.none() ? !on : on && s.file().equals(pack)) return s;
+            if (s.isNone() ? !on : on && s.file().equals(pack)) return s;
         }
         return null;
     }

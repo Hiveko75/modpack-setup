@@ -128,8 +128,9 @@ public class SetupModule implements ClientModInitializer {
 
     /**
      * Flashback's replay button (an icon in the row with Flashback Settings) has no tooltip of its own; it
-     * gets its own text as one ("Open Replays"), like the other icons in the row. Found by class name, so
-     * Flashback stays optional.
+     * gets its own text as one ("Open Replays"), like the other icons in the row. Compared by class name on
+     * purpose: instanceof would need Flashback's class, which is not there without the mod, and would also take
+     * in classes made from it.
      */
     private static void flashbackTooltip(Screen screen) {
         try {

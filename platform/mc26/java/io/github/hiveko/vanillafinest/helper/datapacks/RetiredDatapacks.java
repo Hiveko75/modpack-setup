@@ -2,9 +2,10 @@ package io.github.hiveko.vanillafinest.helper.datapacks;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,7 +27,8 @@ import org.slf4j.LoggerFactory;
  * before the game lists a world's data packs, every listed one in the world's {@code datapacks} folder is
  * moved to {@code datapacks-moved-by-vanilla-finest} in the world folder (kept, not deleted). The world then
  * opens with this version's data packs. A world that goes back and forth between versions gets the same data pack
- * again each time, so an identical copy there is replaced; a different one with the same name is kept beside it.
+ * again each time, so one that is already there as an identical copy is not kept twice; a different one with the same name
+ * is kept beside it. Nothing in that folder is ever replaced.
  */
 public final class RetiredDatapacks {
     private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
@@ -43,9 +45,9 @@ public final class RetiredDatapacks {
             Path movedDir = datapacks.resolveSibling(MOVED_DIR);
             try {
                 Files.createDirectories(movedDir);
-                Path target = movedDir.resolve(name);
-                for (int i = 2; Files.exists(target) && !identical(pack, target); i++) target = movedDir.resolve(numbered(name, i));
-                Files.move(pack, target, StandardCopyOption.REPLACE_EXISTING); // replaces an identical copy at most
+                for (int i = 1; !movedTo(pack, movedDir.resolve(i == 1 ? name : numbered(name, i))); i++) {
+                    // a different one has that name: the next number
+                }
                 LOGGER.info("Data packs: moved {} out of world \"{}\" (into {}): it belongs to another version of the "
                         + "modpack and does not load with this one", name, datapacks.getParent().getFileName(), MOVED_DIR);
             } catch (IOException | RuntimeException e) {
@@ -54,8 +56,29 @@ public final class RetiredDatapacks {
         }
     }
 
-    private static boolean identical(Path a, Path b) throws IOException {
-        return Files.isRegularFile(a) && Files.isRegularFile(b) && Files.mismatch(a, b) == -1;
+    /** False when something else has the target's name, also when it only came there right now. */
+    private static boolean movedTo(Path pack, Path target) throws IOException {
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
+            if (!identical(pack, target)) return false;
+            Files.delete(pack); // the copy that is there stays
+            return true;
+        }
+        try {
+            Files.move(pack, target); // without REPLACE_EXISTING
+            return true;
+        } catch (FileAlreadyExistsException e) {
+            return false;
+        }
+    }
+
+    /** True for two ordinary files (no links) with the same content; false when that cannot be checked. */
+    private static boolean identical(Path a, Path b) {
+        try {
+            return Files.isRegularFile(a, LinkOption.NOFOLLOW_LINKS) && Files.isRegularFile(b, LinkOption.NOFOLLOW_LINKS)
+                    && Files.mismatch(a, b) == -1;
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     /** "Name.zip" as "Name (2).zip". */

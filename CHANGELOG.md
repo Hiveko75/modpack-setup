@@ -18,7 +18,15 @@
   - a settings file of Screenshot Gallery, Litematica or Flashback Settings that cannot be read is no longer written over
     when a folder is chosen;
   - a file of yours with the same name as the shortcut to a folder is not replaced or removed;
-  - a data pack moved out of a world no longer replaces a different one of the same name that was moved out earlier.
+  - a data pack moved out of a world no longer replaces a different one of the same name that was moved out earlier;
+  - a shortcut to a folder that you changed yourself is not removed when the folder changes again;
+  - an edit made to `config/modpack-setup.properties` while the game is running is not lost when the setup screen saves;
+  - the settings of Modpack Setup, Screenshot Gallery, Litematica and Flashback Settings are written to a new file first when
+    Modpack Setup changes them, so a crash while saving leaves the old file whole.
+- **Damaged `__version.json` of Packed Packs:** when the file is missing or cannot be read, the resource packs stay as you set
+  them. Only an update of the modpack applies the profile again. (30 Dec, not tried in the game yet.)
+- **Blueprint folder with the Home folders module:** when Axiom's folder cannot be set, it is tried again at the next start.
+  (30 Dec.)
 - **Screenshot folder on 1.21.11 without Screenshot Gallery:** the setting had no effect there. (30 Dec, not tried in the
   game yet.)
 - **Fabric API is required**, as the setup screen does not work without it. The modpacks have it. (30 Dec.)

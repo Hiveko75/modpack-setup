@@ -17,6 +17,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import io.github.hiveko.vanillafinest.helper.ResourcePackUpdate;
 import io.github.hiveko.vanillafinest.helper.folders.Folders;
 import io.github.hiveko.vanillafinest.helper.homefolders.HomeFolders;
 import io.github.hiveko.vanillafinest.helper.homefolders.RealHome;
@@ -183,6 +184,7 @@ final class FolderSetup {
      */
     static void write(Row row, String value) {
         String text = value == null ? "" : value.trim();
+        String before = read(row);
         if (!text.isEmpty()) {
             try {
                 Files.createDirectories(Paths.get(text));
@@ -198,10 +200,11 @@ final class FolderSetup {
                 case REPLAYS -> writeReplays(text);
                 case BLUEPRINTS -> {
                     if (!Folders.set(Folders.AXIOM, text)) return; // the log says why
+                    HomeFolders.axiomChosen();
                 }
             }
             LOGGER.info("Setup screen: {} folder is {}", row, text.isEmpty() ? "the mod's own folder in this instance" : text);
-            FolderLinks.update(row, text);
+            FolderLinks.update(row, before, text);
         } catch (IOException | RuntimeException | LinkageError e) {
             LOGGER.warn("Setup screen: cannot change the {} folder ({})", row, e.toString());
         }
@@ -410,7 +413,6 @@ final class FolderSetup {
     }
 
     private static void writeJson(Path file, JsonObject json) throws IOException {
-        Files.createDirectories(file.getParent());
-        Files.writeString(file, GSON.toJson(json) + "\n", StandardCharsets.UTF_8);
+        ResourcePackUpdate.write(file, GSON.toJson(json) + "\n");
     }
 }

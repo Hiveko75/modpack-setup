@@ -58,6 +58,9 @@ public class HomeFolders implements PreLaunchEntrypoint {
     static final String MARKER = "modpack-setup.home-folders.done";
     /** Off by default since 1.1.1: folders stay in the instance unless the player asks for the shared folder. */
     public static final String ENABLED_KEY = "homefolders.enabled";
+    private static final String AXIOM_DONE_KEY = "homefolders.axiom.config.done";
+    /** Axiom's blueprint setting at the time it could not be changed. */
+    private static final String AXIOM_FAILED_KEY = "homefolders.axiom.config.failed";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     @Override
@@ -130,18 +133,29 @@ public class HomeFolders implements PreLaunchEntrypoint {
     /**
      * Axiom: its own blueprint folder setting (axiom.json, read by Axiom at start-up, after this). Kept when
      * it already names an existing folder. 1.1.0 kept the folder in the helper's settings instead
-     * ("folder.axiom.blueprints"); that value is carried over when there is one.
+     * ("folder.axiom.blueprints"); that value is carried over when there is one. When it cannot be set, it is tried again
+     * at the next start, unless the setting has changed by then: that is the player's choice.
      */
     private static void axiomOnce() {
-        String doneKey = "homefolders.axiom.config.done";
-        if (HelperSettings.has(doneKey)) return;
+        if (HelperSettings.has(AXIOM_DONE_KEY)) return;
         String current = Folders.value(Folders.AXIOM);
-        if (!isFolder(current)) {
+        boolean changedSince = HelperSettings.has(AXIOM_FAILED_KEY) && !HelperSettings.get(AXIOM_FAILED_KEY, "").equals(current);
+        if (!isFolder(current) && !changedSince) {
             String earlier = HelperSettings.get(Folders.AXIOM.key, "").trim();
             String target = !earlier.isEmpty() ? earlier : Folders.AXIOM.shared().toString();
-            if (Folders.set(Folders.AXIOM, target)) LOGGER.info("Home folders module: {} folder is {}", Folders.AXIOM.title, target);
+            if (!Folders.set(Folders.AXIOM, target)) {
+                LOGGER.warn("Home folders module: {} folder not set, tried again at the next start", Folders.AXIOM.title);
+                if (!HelperSettings.has(AXIOM_FAILED_KEY)) HelperSettings.set(AXIOM_FAILED_KEY, current);
+                return;
+            }
+            LOGGER.info("Home folders module: {} folder is {}", Folders.AXIOM.title, target);
         }
-        HelperSettings.set(doneKey, "true");
+        HelperSettings.set(AXIOM_DONE_KEY, "true");
+    }
+
+    /** The player chose Axiom's folder on the setup screen: a failed first try is not made again, whatever they chose. */
+    public static void axiomChosen() {
+        if (HelperSettings.has(AXIOM_FAILED_KEY)) HelperSettings.set(AXIOM_DONE_KEY, "true");
     }
 
     private static boolean isFolder(String text) {
@@ -258,8 +272,7 @@ public class HomeFolders implements PreLaunchEntrypoint {
     }
 
     private static void write(Path file, JsonObject json) throws IOException {
-        Files.createDirectories(file.getParent());
-        Files.writeString(file, GSON.toJson(json) + "\n", StandardCharsets.UTF_8);
+        ResourcePackUpdate.write(file, GSON.toJson(json) + "\n");
     }
 
     private static int majorVersion(ModContainer mod) {

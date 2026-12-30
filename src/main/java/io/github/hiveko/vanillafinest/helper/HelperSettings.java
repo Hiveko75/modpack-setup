@@ -6,6 +6,7 @@ import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.regex.Pattern;
 
@@ -21,13 +22,16 @@ import org.slf4j.LoggerFactory;
  * <p>In this file format a backslash starts an escape, so a Windows path has to be written with two of them (or with
  * /). A path written by hand with single ones ({@code C:\Games\me}, or {@code \\server\share} for a folder setting) is
  * read as it was meant: see {@link #parse}.
- * A file that cannot be read at all is never written over.
+ * A file that cannot be read at all is never written over, and an edit made by someone else at the same moment is kept:
+ * see {@link #change}.
  */
 public final class HelperSettings {
     private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
     private static final String COMMENT = "Modpack Setup settings";
     private static Properties props;
     private static long loadedStamp = Long.MIN_VALUE;
+    /** The file as it was read or written last; null without a file. */
+    private static String loadedText;
     /** The file is there but could not be read: changes stay in memory, the file is left alone. */
     private static boolean unreadable;
     /** A line with a Windows path in single backslashes. The lines this class writes have the colon escaped as well. */
@@ -39,7 +43,7 @@ public final class HelperSettings {
     private static final Pattern NETWORK_PATH = Pattern.compile(
             "\\s*folder\\.[^=:\\s]*\\s*[=:]\\s*\\\\\\\\[^\\\\]+\\\\(?![\\\\:=#!]|u[0-9a-fA-F]{4}).*");
     /** A backslash and a u that is no character code: Properties refuses the whole file for it. */
-    private static final Pattern BROKEN_CODE = Pattern.compile("(?<!\\\\)(?:\\\\\\\\)*\\\\u(?![0-9a-fA-F]{4})");
+    private static final Pattern BROKEN_CODE = Pattern.compile("(?<!\\\\)(?:\\\\\\\\)*+\\\\u(?![0-9a-fA-F]{4})");
 
     static {
         OldFiles.takeOver(FabricLoader.getInstance().getConfigDir(), LOGGER);
@@ -66,16 +70,13 @@ public final class HelperSettings {
 
     /** Sets a key and writes the file. When it cannot be written, the change counts until the game closes. */
     public static synchronized void set(String key, String value) {
-        load().setProperty(key, value == null ? "" : value);
-        save();
+        String text = value == null ? "" : value;
+        if (!change(key, text)) load().setProperty(key, text);
     }
 
     /** Sets a key and writes the file; when it cannot be written, the key stays as it was and the answer is false. */
     public static synchronized boolean setIfSaved(String key, String value) {
-        Properties now = load();
-        Object before = now.setProperty(key, value == null ? "" : value);
-        if (save()) return true;
-        if (before == null) now.remove(key); else now.put(key, before);
+        if (change(key, value == null ? "" : value)) return true;
         LOGGER.warn("{} is not changed: {} could not be read or written", key, file());
         return false;
     }
@@ -85,10 +86,12 @@ public final class HelperSettings {
         long stamp = stamp(file);
         if (props == null || stamp != loadedStamp) {
             Properties loaded = new Properties();
+            loadedText = null;
             unreadable = false;
             if (Files.isRegularFile(file)) {
                 try {
-                    loaded = parse(Files.readString(file, StandardCharsets.ISO_8859_1));
+                    loadedText = Files.readString(file, StandardCharsets.ISO_8859_1);
+                    loaded = parse(loadedText);
                 } catch (IOException | IllegalArgumentException e) {
                     LOGGER.warn("Could not read {}; it is left as it is, and changes are not saved", file, e);
                     unreadable = true;
@@ -114,18 +117,44 @@ public final class HelperSettings {
         return loaded;
     }
 
-    /** False when the file could not be written, or is left alone because it could not be read. */
-    private static boolean save() {
-        if (unreadable) return false;
+    /**
+     * Writes the file with this key changed. False, with nothing changed, when it could not be written or is left alone
+     * because it could not be read. When the file is no longer the one that was read, it is read again and the key is
+     * changed in that one, so an edit by hand or by a second game is not lost.
+     */
+    private static boolean change(String key, String value) {
         Path file = file();
+        for (int attempt = 0; attempt < 3; attempt++) {
+            Properties now = new Properties();
+            now.putAll(load());
+            if (unreadable) return false;
+            now.setProperty(key, value);
+            try {
+                StringWriter out = new StringWriter();
+                now.store(out, COMMENT);
+                String text = ascii(out.toString());
+                if (ResourcePackUpdate.write(file, text, () -> asLoaded(file))) {
+                    props = now;
+                    loadedText = text;
+                    loadedStamp = stamp(file);
+                    return true;
+                }
+            } catch (IOException e) {
+                LOGGER.warn("Could not write {}", file, e);
+                return false;
+            }
+            loadedStamp = Long.MIN_VALUE; // read it again
+        }
+        LOGGER.warn("Could not write {}: something else keeps changing it", file);
+        return false;
+    }
+
+    /** True when the file still has the text that was read or written last. */
+    private static boolean asLoaded(Path file) {
         try {
-            StringWriter out = new StringWriter();
-            props.store(out, COMMENT);
-            ResourcePackUpdate.write(file, ascii(out.toString()));
-            loadedStamp = stamp(file);
-            return true;
+            String text = Files.exists(file) ? Files.readString(file, StandardCharsets.ISO_8859_1) : null;
+            return Objects.equals(text, loadedText);
         } catch (IOException e) {
-            LOGGER.warn("Could not write {}", file, e);
             return false;
         }
     }

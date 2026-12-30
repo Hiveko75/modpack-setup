@@ -2,11 +2,18 @@ package io.github.hiveko.vanillafinest.helper;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AccessDeniedException;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.PosixFilePermission;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -14,6 +21,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -35,10 +44,14 @@ import org.slf4j.LoggerFactory;
  * it: it finds the profile closest to the player's list, writes that profile's packs into options.txt and sets the
  * version to 1, so that Packed Packs leaves the list alone.
  *
+ * <p>Only a version file that says 0 means an update. When it is missing or damaged, the player's list stays as it is, and
+ * the version is set to 1 as well: Packed Packs would otherwise replace the list by the default profile.
+ *
  * <ul>
  *   <li>Packs the player added stay on, above the same pack as before or at the very top. Packs that came with an earlier version of the
  *       modpack go: they are in {@link #OLD_PACKS}, or in {@link #KNOWN_PACKS}, written at every start.</li>
- *   <li>When an update fails, the list stays as it is until the next update of the modpack. The packs of the version before
+ *   <li>When an update fails, or is missed because the version file is damaged, the list stays as it is until the next
+ *       update of the modpack. The packs of the version before
  *       are kept in {@link #KNOWN_PACKS} until then: otherwise they would count as the player's own.</li>
  *   <li>A list that fits no profile of the modpack, or fits a profile of the player's own at least as well, is not changed.</li>
  *   <li>The game drops a pack made for another Minecraft version from the list, unless options.txt also names it as
@@ -62,10 +75,13 @@ public final class ResourcePackUpdate {
     private static final double CLOSE_ENOUGH = 0.5;
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
     private static final Pattern LAST_VIEWED =
-            Pattern.compile("(\"resourcepacks\"\\s*:\\s*\\{[^{}]*?\"lastViewedProfile\"\\s*:\\s*)\"(?:[^\"\\\\]|\\\\.)*\"");
+            Pattern.compile("(\"resourcepacks\"\\s*+:\\s*+\\{[^{}]*?\"lastViewedProfile\"\\s*+:\\s*+)\"(?:[^\"\\\\]++|\\\\.)*+\"");
 
     /** A resource pack profile; the packs are in the order of options.txt, lowest first. */
     private record Profile(String id, boolean fromModpack, List<String> packs) {}
+
+    /** What {@code __version.json} says: 0 (the modpack was installed or updated), a later version, or nothing (missing, damaged). */
+    private enum Version { UPDATED, KNOWN, UNREADABLE }
 
     private ResourcePackUpdate() {}
 
@@ -76,23 +92,30 @@ public final class ResourcePackUpdate {
         Set<String> known = new TreeSet<>();
         for (Profile p : profiles) if (p.fromModpack()) known.addAll(p.packs());
         if (known.isEmpty()) return;
-        Path version = packedPacks.resolve("__version.json");
+        Path file = packedPacks.resolve("__version.json");
+        Path options = game.resolve("options.txt");
         Path remembered = config.resolve(KNOWN_PACKS);
-        boolean updating = isUpdate(version);
+        Version version = version(file);
         boolean failed = false;
-        try {
-            if (updating && !update(game.resolve("options.txt"), packedPacks, profiles, known, remembered)) return;
-        } catch (IOException | RuntimeException e) {
-            failed = true;
-            LOGGER.warn("Resource pack profile: not updated, the list stays as it is", e);
+        if (version == Version.UPDATED) {
+            try {
+                if (!update(options, packedPacks, profiles, known, remembered)) return;
+            } catch (IOException | RuntimeException e) {
+                failed = true;
+                LOGGER.warn("Resource pack profile: not updated, the list stays as it is", e);
+            }
+        } else if (version == Version.UNREADABLE) {
+            if (!hasList(options)) return;
+            LOGGER.warn("Resource pack profile: {} is missing or damaged, the list stays as it is", file);
         }
         try {
-            if (updating) write(version, "{\n  \"version\": 1\n}");
+            if (version != Version.KNOWN) write(file, "{\n  \"version\": 1\n}");
             String before = Files.isRegularFile(remembered) ? Files.readString(remembered) : "";
-            if (!updating && before.startsWith(FAILED)) return; // kept until an update works
-            if (failed) {
-                before.lines().filter(line -> !line.startsWith("#")).forEach(known::add);
-            }
+            if (version != Version.UPDATED && before.startsWith(FAILED)) return; // kept until an update works
+            List<String> earlier = before.lines().filter(line -> !line.startsWith("#")).toList();
+            // a damaged version file can hide an update: then the list still has packs of the version before
+            if (version == Version.UNREADABLE && !known.containsAll(earlier)) failed = true;
+            if (failed) known.addAll(earlier);
             String list = (failed ? FAILED + "\n" : "") + String.join("\n", known) + "\n";
             if (!before.equals(list)) write(remembered, list);
         } catch (IOException | RuntimeException e) {
@@ -100,15 +123,26 @@ public final class ResourcePackUpdate {
         }
     }
 
-    /** True when the modpack was installed or updated since the last start. */
-    private static boolean isUpdate(Path version) {
-        JsonObject json = readJson(version);
+    private static Version version(Path file) {
+        JsonObject json = readJson(file);
         JsonElement number = json == null ? null : json.get("version");
-        if (number == null || !number.isJsonPrimitive() || !number.getAsJsonPrimitive().isNumber()) return true;
+        if (number == null || !number.isJsonPrimitive() || !number.getAsJsonPrimitive().isNumber()) return Version.UNREADABLE;
         try {
-            return number.getAsInt() == 0;
-        } catch (NumberFormatException e) { // far out of range (1e10000): the file is damaged, like one without a number
-            return true;
+            if (number.getAsInt() != 0) return Version.KNOWN;
+            // 0.5 and numbers that are too large can also come out as 0 above
+            return number.getAsBigDecimal().signum() == 0 ? Version.UPDATED : Version.UNREADABLE;
+        } catch (NumberFormatException e) { // far out of range (1e10000)
+            return Version.UNREADABLE;
+        }
+    }
+
+    /** False in a new instance: options.txt is not there, or has no list of resource packs yet. */
+    private static boolean hasList(Path options) {
+        if (!Files.exists(options)) return false;
+        try {
+            return valueStart(Files.readString(options), KEY) >= 0;
+        } catch (IOException e) {
+            return true; // there is one, it only cannot be read now
         }
     }
 
@@ -276,10 +310,46 @@ public final class ResourcePackUpdate {
     }
 
     /** Through a file next to it, so that a write that fails half way leaves the old file whole. */
-    static void write(Path file, String text) throws IOException {
-        Files.createDirectories(file.getParent());
-        Path temp = file.resolveSibling(file.getFileName() + ".modpack-setup.tmp");
-        Files.writeString(temp, text);
-        Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+    public static void write(Path file, String text) throws IOException {
+        write(file, text, () -> true);
+    }
+
+    /**
+     * The same, but only when {@code allowed} still says yes right before the old file is replaced; otherwise the old file
+     * stays and the answer is false. The file next to it has a name of its own each time, so two games never share one,
+     * and only that file is removed. A link is kept: the file it leads to is replaced.
+     */
+    static boolean write(Path file, String text, BooleanSupplier allowed) throws IOException {
+        ByteBuffer bytes = StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(text));
+        Path target = Files.isSymbolicLink(file) && Files.exists(file) ? file.toRealPath() : file;
+        Files.createDirectories(target.getParent());
+        Set<PosixFilePermission> rights = null;
+        if (Files.exists(target) && target.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+            // replacing needs no right to write the file itself there, so a write-protected one is left alone here
+            if (!Files.isWritable(target)) throw new AccessDeniedException(target.toString());
+            rights = Files.getPosixFilePermissions(target);
+        }
+        Path temp = target.resolveSibling(target.getFileName() + "." + UUID.randomUUID() + ".modpack-setup.tmp");
+        FileChannel out = FileChannel.open(temp, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+        try {
+            try (out) {
+                while (bytes.hasRemaining()) out.write(bytes);
+                out.force(true);
+            }
+            if (rights != null) Files.setPosixFilePermissions(temp, rights);
+            if (!allowed.getAsBoolean()) return false;
+            try {
+                Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+            return true;
+        } finally {
+            try {
+                Files.deleteIfExists(temp); // gone already when it took the old file's place
+            } catch (IOException e) {
+                LOGGER.warn("Could not remove {} ({})", temp, e.toString());
+            }
+        }
     }
 }

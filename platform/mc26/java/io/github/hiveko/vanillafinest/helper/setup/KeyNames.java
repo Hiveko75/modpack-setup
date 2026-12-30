@@ -102,7 +102,17 @@ public final class KeyNames {
 
     /** Multi Key Bindings 1.4.1, by reflection (it stays optional). */
     private static final class Mkb {
-        private static Method getKeyBindings, isUnbound, getKey, getAllModifiers;
+        /** The methods for the extra keys, only kept once all three are found: a failed search is made again. */
+        private record ExtraKeys(Method getKeyBindings, Method isUnbound, Method getKey) {
+            static ExtraKeys find() throws ReflectiveOperationException {
+                Class<?> binding = Class.forName("us.kenny.core.MultiKeyBinding");
+                return new ExtraKeys(Class.forName("us.kenny.MultiKeyBindingManager").getMethod("getKeyBindings", String.class),
+                        binding.getMethod("isUnbound"), binding.getMethod("getKey"));
+            }
+        }
+
+        private static Method getAllModifiers;
+        private static volatile ExtraKeys extraKeys;
 
         /**
          * The modifiers Multi Key Bindings holds down for this key binding, as short names ("Ctrl", "Alt",
@@ -132,17 +142,16 @@ public final class KeyNames {
         static List<String> extraKeys(String action) {
             List<String> out = new ArrayList<>();
             try {
-                if (getKeyBindings == null) {
-                    getKeyBindings = Class.forName("us.kenny.MultiKeyBindingManager").getMethod("getKeyBindings", String.class);
-                    Class<?> binding = Class.forName("us.kenny.core.MultiKeyBinding");
-                    isUnbound = binding.getMethod("isUnbound");
-                    getKey = binding.getMethod("getKey");
+                ExtraKeys methods = extraKeys;
+                if (methods == null) {
+                    methods = ExtraKeys.find();
+                    extraKeys = methods;
                 }
-                Object result = getKeyBindings.invoke(null, action);
+                Object result = methods.getKeyBindings().invoke(null, action);
                 if (result instanceof Collection<?> list) {
                     for (Object b : list) {
-                        if ((Boolean) isUnbound.invoke(b)) continue;
-                        Object key = getKey.invoke(b);
+                        if ((Boolean) methods.isUnbound().invoke(b)) continue;
+                        Object key = methods.getKey().invoke(b);
                         if (key instanceof InputConstants.Key k) out.add(k.getDisplayName().getString());
                     }
                 }
