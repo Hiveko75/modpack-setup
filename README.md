@@ -101,7 +101,8 @@ and sets the version to 1. Without this step Packed Packs would apply the defaul
 
 - Packs the player added stay on, in their place. Packs of earlier modpack versions go: they are in
   `modpack-setup.old-resource-packs.txt` in the jar (up to 24 December 2026) or in
-  `config/modpack-setup/known-resource-packs.txt`, which is written at every start.
+  `config/modpack-setup/known-resource-packs.txt`, which is written at every start. When the list could not be updated, that
+  file keeps the packs of the earlier version as well, until an update of the modpack works.
 - A list that shares less than half with every profile, or fits a profile the player made at least as well, is not
   changed.
 - The game drops a pack made for another Minecraft version from the list unless `incompatibleResourcePacks` in
@@ -184,7 +185,8 @@ More folders Modpack Setup sets:
   screen. Axiom's own settings screen shows and changes the same Axiom setting.
 - In the file, a Windows path can be written with `/` (`D:/Pictures/Minecraft`), with `\\` or with single backslashes, but
   use the same way for the whole path. The same goes for a folder on the network: `//server/share/folder` is the simplest,
-  `\\server\share\folder` as Windows shows it works too, and with doubled backslashes it is `\\\\server\\share\\folder`.
+  `\\server\share\folder` as Windows shows it works too, and with doubled backslashes it is `\\\\server\\share\\folder`. Use
+  `/` when the name after the server starts with `#`, `!` or `=`, or with `u` and four digits or letters from a to f.
 - When `config/modpack-setup.properties` cannot be read or written, the two folders kept in it stay as they were, whatever
   is chosen on the setup screen. The log says so.
 - Flashback reads the setting each time (a change counts at once); Axiom only at start-up.

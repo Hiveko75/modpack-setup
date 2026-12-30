@@ -104,7 +104,12 @@ public final class ResourcePackUpdate {
     private static boolean isUpdate(Path version) {
         JsonObject json = readJson(version);
         JsonElement number = json == null ? null : json.get("version");
-        return number == null || !number.isJsonPrimitive() || !number.getAsJsonPrimitive().isNumber() || number.getAsInt() == 0;
+        if (number == null || !number.isJsonPrimitive() || !number.getAsJsonPrimitive().isNumber()) return true;
+        try {
+            return number.getAsInt() == 0;
+        } catch (NumberFormatException e) { // far out of range (1e10000): the file is damaged, like one without a number
+            return true;
+        }
     }
 
     /** False when options.txt has no list of resource packs yet. */
@@ -141,14 +146,21 @@ public final class ResourcePackUpdate {
         for (String id : best.packs()) if (id.startsWith("file/")) accepted.add(id);
         if (!accepted.equals(before)) updated = withList(updated, ACCEPTED_KEY, accepted);
         if (!updated.equals(text)) write(options, updated);
-        Path settings = packedPacks.resolve("config.json");
-        if (Files.isRegularFile(settings)) { // Packed Packs opens with this profile
-            String json = Files.readString(settings);
-            String changed = LAST_VIEWED.matcher(json).replaceFirst("$1" + Matcher.quoteReplacement(GSON.toJson(best.id())));
-            if (!changed.equals(json)) write(settings, changed);
-        }
         LOGGER.info("Resource pack profile: \"{}\" applied again after an update of the modpack", best.id());
+        showInPackedPacks(packedPacks.resolve("config.json"), best.id());
         return true;
+    }
+
+    /** Packed Packs opens with this profile. The list is updated by then, so a failure here is no failed update. */
+    private static void showInPackedPacks(Path settings, String profile) {
+        if (!Files.isRegularFile(settings)) return;
+        try {
+            String json = Files.readString(settings);
+            String changed = LAST_VIEWED.matcher(json).replaceFirst("$1" + Matcher.quoteReplacement(GSON.toJson(profile)));
+            if (!changed.equals(json)) write(settings, changed);
+        } catch (IOException | RuntimeException e) {
+            LOGGER.warn("Resource pack profile: the list is updated, but Packed Packs may open with another profile", e);
+        }
     }
 
     /** Where the value of a key starts in options.txt, or -1 without the key. */
