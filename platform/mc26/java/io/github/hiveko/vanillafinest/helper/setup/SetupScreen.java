@@ -979,13 +979,8 @@ public class SetupScreen extends Screen {
     // ---------------------------------------------------------------- apply
 
     private void applyAndClose() {
-        if (voxyOn != null && voxyOn != voxyInitial) Integrations.setVoxyEnabled(voxyOn);
-        // Switching Voxy on here sets the game's distance Voxy is made for; with Voxy already on, the player's stays.
-        if (voxyOn != null && voxyOn && !voxyInitial && !Integrations.runningOnVulkan()) {
-            minecraft.options.renderDistance().set(LockedRenderDistance.WITH_VOXY);
-        }
-        if (gradientsOn != null && gradientsOn != gradientsInitial) Integrations.Cbbg.set(gradientsOn);
-        if (edgesOn != null && edgesOn != edgesInitial) Integrations.Edges.set(edgesOn);
+        applyVoxy();
+        applyPictureSettings();
         applyFolders();
         SetupModule.updatePointers();
         boolean shaderChanged = shader != null && !shader.equals(shaderInitial)
@@ -996,6 +991,19 @@ public class SetupScreen extends Screen {
         Compat.setScreen(parent);
         if (shaderChanged) Integrations.Iris.apply(shader.file());
         if (profileChanged) Look.applyProfile(profile);
+    }
+
+    private void applyVoxy() {
+        if (voxyOn != null && voxyOn != voxyInitial) Integrations.setVoxyEnabled(voxyOn);
+        // Switching Voxy on here sets the game's distance Voxy is made for; with Voxy already on, the player's stays.
+        if (voxyOn != null && voxyOn && !voxyInitial && !Integrations.runningOnVulkan()) {
+            minecraft.options.renderDistance().set(LockedRenderDistance.WITH_VOXY);
+        }
+    }
+
+    private void applyPictureSettings() {
+        if (gradientsOn != null && gradientsOn != gradientsInitial) Integrations.Cbbg.set(gradientsOn);
+        if (edgesOn != null && edgesOn != edgesInitial) Integrations.Edges.set(edgesOn);
     }
 
     private void applyFolders() {
