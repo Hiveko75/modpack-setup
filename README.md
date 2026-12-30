@@ -208,15 +208,18 @@ More folders Modpack Setup sets:
   is chosen on the setup screen. The log says so. Settings you change in the file while the game is running
   are normally kept when the setup screen saves; comments in the file are not. When the same setting is changed in both
   places, the setup screen's choice counts. A change saved in the last moment before the file is replaced can be lost.
-- The shortcut the setup screen leaves in the modpack's folder is only removed while its content is exactly what Modpack
-  Setup wrote. One you changed, or another file with its name, stays, and no new shortcut is made while that name is taken. A
-  shortcut that could not be finished does not count as Modpack Setup's. Neither does one made by a version from before
-  30 December 2026 (1.0.0, 1.0.1 and the first 1.1.0), which noted only the file name: it stays until you delete it, also
-  when it leads to the old folder.
+- The shortcut the setup screen leaves in the modpack's folder is only removed when Modpack Setup noted it as finished and
+  its content is still exactly what Modpack Setup wrote. One you changed, or another file with its name, stays, and no new
+  shortcut is made while that name is taken.
+- These shortcuts stay until you delete them, also when they lead to the old folder: one from an earlier version (1.0.0, 1.0.1,
+  the first 1.1.0, and test builds up to 30 December 2026), one whose note could not be saved, and one that could not be read or
+  removed when the folder changed, even if another program had it open only for a moment. Modpack Setup forgets such a shortcut
+  rather than risk deleting a file of yours later. The log says when an old one could not be removed.
+- When a second game may be making or removing the same shortcut, or a crash left that unfinished less than a minute ago, no
+  shortcut is made. The folder itself still changes.
 - Modpack Setup knows its shortcut only by its name and content. If you delete it and make one with exactly the same name and
   content yourself, it is taken for Modpack Setup's. A change made between the last look at the file and its removal, normally
-  a tiny fraction of a second, is not noticed. When the old shortcut cannot be read or removed, it stays noted as Modpack
-  Setup's and is looked at again the next time the folder changes.
+  a tiny fraction of a second, is not noticed.
 - Flashback reads the setting each time (a change counts at once); Axiom only at start-up.
 - Screenshots without Screenshot Gallery: new screenshots go to the new folder at once. With Essential (26.3),
   its Screenshot Manager picks up the folder when the game starts, so it shows the new folder after a restart (the
@@ -236,19 +239,21 @@ More folders Modpack Setup sets:
 Modpack Setup changes the folder settings of Screenshot Gallery, Litematica, Flashback Settings and Axiom. While the game is
 running, the first three normally save their own file when a folder is chosen on the setup screen, in their own way. The rest of
 this section is about the files Modpack Setup writes itself: in the Home folders module, always for Axiom, and for the others
-when they cannot be reached in the game.
+when they cannot be reached in the game. It does not apply to One World Folder's settings file, which is written directly when
+the game starts, without these checks.
 
 - The file is read, the folder is changed in it, and it is replaced only if it still has the text that was read. If something
   else saved it meanwhile, or a file appeared where there was none, it is read again and only the folder is changed in the new
   content. After three tries, or when the file is suddenly gone, Modpack Setup gives up and leaves it as it is.
 - A file that cannot be read, is no valid JSON, or is a link that leads nowhere is left as it is. The same goes when there is
-  no file yet and the modpack's default for it cannot be read. A link to a file that is there stays a link.
+  no file yet and the modpack's default for it cannot be read. A link to a file that is there stays a link. When it, or a link
+  above it, leads somewhere else before the file is replaced, Modpack Setup stops and replaces neither file.
 - When a folder could not be saved, the log says so. On the setup screen you can choose it again. The Home folders module tries
   again at the next start, except when a file of the three mods in its table is no valid JSON: then that mod is skipped for good.
 - **What this cannot prevent:** the last look at the file and its replacement are two steps. Something that saves the file
   between them, normally within a tiny fraction of a second, is overwritten. Another program or mod that read the file earlier
-  can also write its old content over the new folder later. And when the settings file is a link that is pointed at another
-  file during the save, the new content can end up in the file it led to before.
+  can also write its old content over the new folder later. When a link is changed in that same tiny moment, the folder can
+  end up in the file it led to before; if Modpack Setup notices that afterwards, it counts as not saved.
 - The new content goes into a file next to the old one first and then takes its place in one step. On a drive that cannot do
   this in one step, it is replaced the ordinary way, and a crash or power cut at that moment can damage or lose the file.
 

@@ -21,19 +21,21 @@
   - a data pack moved out of a world no longer replaces a different one of the same name that was moved out earlier; and when a
     link makes both folders one and the same, the data pack stays where it is;
   - a shortcut to a folder that you changed yourself is not removed when the folder changes again. A shortcut that could not be
-    finished is not taken for Modpack Setup's later. One made by an earlier version (before 30 December 2026) stays until you
-    delete it, also when it leads to the old folder. Only the name and content are compared, so an identical shortcut of your
-    own cannot be told apart;
+    finished, read or removed is not taken for Modpack Setup's later. It stays until you delete it, also when it leads to the old
+    folder, and so does one made by an earlier version (up to 30 December 2026). Only the name and content are compared, so an
+    identical shortcut of your own in the same place cannot be told apart;
+  - two games that make or remove the same shortcut at once no longer finish or clear each other's note about it;
   - an edit made to `config/modpack-setup.properties` while the game is running is normally kept when the setup screen saves.
     When both change the same setting, the setup screen's choice counts;
   - the settings of Modpack Setup, Screenshot Gallery, Litematica, Flashback Settings and Axiom are written to a new file
     first when Modpack Setup changes them, so a crash while saving normally leaves the old file whole;
-  - a settings file that is a link to a drive that is not connected is not replaced by an ordinary file;
+  - a settings file that is a link to a drive that is not connected is not replaced by an ordinary file. When a link to a
+    settings file of another mod leads somewhere else before the file is replaced, neither file is changed;
   - when Modpack Setup writes a folder into a settings file of Screenshot Gallery, Litematica, Flashback Settings or Axiom itself,
     other settings saved in that file at the same time are normally kept, or the folder is not changed and the log says so.
-    The README lists the rare cases in which a save can still be lost. (Not tried in the game yet.)
-  - a setting without a value (`null`) in a settings file of another mod no longer disappears when Modpack Setup writes the
-    file;
+    The README lists the cases in which a save can still be lost. (Not tried in the game yet.)
+  - when Modpack Setup writes a settings file of another mod, the settings without a value (`null`) that it does not change
+    itself no longer disappear from it;
 - **Damaged `__version.json` of Packed Packs:** when the file is missing or cannot be read, the resource packs stay as you set
   them. Only an update of the modpack applies the profile again. (30 Dec, not tried in the game yet.)
 - **Blueprint folder with the Home folders module:** when Axiom's folder cannot be set, it is tried again at the next start.

@@ -14,6 +14,7 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -340,8 +341,48 @@ public final class ResourcePackUpdate {
      * drive that is not connected, for example), nothing is written.
      */
     public static boolean write(Path file, String text, BooleanSupplier allowed) throws IOException {
+        // fails for a link that leads nowhere
+        return replace(Files.isSymbolicLink(file) ? file.toRealPath() : file, text, allowed);
+    }
+
+    /**
+     * Where this file really is: with every link followed, in the folders above it too. That also works for a file that is
+     * not there yet. Without a link it is the path as it is.
+     *
+     * @throws IOException when that cannot be told, for a link that leads nowhere for example
+     */
+    public static Path target(Path file) throws IOException {
+        Path path = file.toAbsolutePath();
+        Path there = path; // the file, or the closest folder above it that exists
+        while (there.getParent() != null && Files.notExists(there, LinkOption.NOFOLLOW_LINKS)) there = there.getParent();
+        return hasLink(there) ? there.toRealPath().resolve(there.relativize(path)) : path;
+    }
+
+    /** True only when it is certain that this file is still at {@code target}. */
+    public static boolean leadsTo(Path file, Path target) {
+        try {
+            return target(file).equals(target);
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    /** True when this or a folder above it is a link (on Windows also a junction), or when that cannot be told. */
+    private static boolean hasLink(Path path) {
+        try {
+            for (Path part = path; part != null; part = part.getParent()) {
+                BasicFileAttributes is = Files.readAttributes(part, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+                if (is.isSymbolicLink() || is.isOther()) return true;
+            }
+            return false;
+        } catch (IOException e) {
+            return true;
+        }
+    }
+
+    /** {@link #write(Path, String, BooleanSupplier)} for exactly this file, looked up with {@link #target} before. */
+    public static boolean replace(Path target, String text, BooleanSupplier allowed) throws IOException {
         ByteBuffer bytes = StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(text));
-        Path target = Files.isSymbolicLink(file) ? file.toRealPath() : file; // fails for a link that leads nowhere
         Files.createDirectories(target.getParent());
         Set<PosixFilePermission> rights = null;
         if (Files.exists(target) && target.getFileSystem().supportedFileAttributeViews().contains("posix")) {

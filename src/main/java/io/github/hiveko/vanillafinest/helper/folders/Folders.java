@@ -189,18 +189,20 @@ public final class Folders {
      * Sets Axiom's blueprint folder for the Home folders module, only when it is not set; {@link #set} is for what the
      * player chooses. A file that cannot be read, or with another kind of value in that place, does not count as not
      * set. The file is replaced only while it still has the text this was decided on; when it has changed, it is looked
-     * at again.
+     * at again. When it is a link that leads somewhere else meanwhile, the step stays open.
      *
      * @param open whether the step is still to be done; asked before each try and once more right before the file is replaced
      */
     public static Seeded seedAxiom(String folder, BooleanSupplier open) {
         Path file = axiomConfig();
         try {
+            Path target = ResourcePackUpdate.target(file);
             for (int attempt = 0; attempt < 3; attempt++) {
                 if (!open.getAsBoolean()) return Seeded.PENDING;
-                String text = axiomText();
+                String text = axiomText(target);
                 JsonObject json = text == null ? readAxiomConfig() : asObject(JsonParser.parseString(text));
                 AxiomSetting now = axiomSetting(json);
+                if (!ResourcePackUpdate.leadsTo(file, target)) return axiomMoved(file, target);
                 if (now == AxiomSetting.UNKNOWN) {
                     LOGGER.warn("Axiom blueprints: the folder setting in {} is not readable; left as it is", file);
                     return Seeded.PENDING;
@@ -208,7 +210,10 @@ public final class Folders {
                 if (now == AxiomSetting.FOLDER) return Seeded.KEPT;
                 if (!createFolder(folder)) return Seeded.PENDING;
                 putCustomPath(json, folder);
-                if (ResourcePackUpdate.write(file, GSON.toJson(json) + "\n", () -> axiomTextIs(text) && open.getAsBoolean())) {
+                boolean replaced = ResourcePackUpdate.replace(target, GSON.toJson(json) + "\n",
+                        () -> ResourcePackUpdate.leadsTo(file, target) && axiomTextIs(target, text) && open.getAsBoolean());
+                if (!ResourcePackUpdate.leadsTo(file, target)) return axiomMoved(file, target);
+                if (replaced) {
                     setLiveCustomPath(folder);
                     return Seeded.SET;
                 }
@@ -220,15 +225,19 @@ public final class Folders {
         return Seeded.PENDING;
     }
 
+    private static Seeded axiomMoved(Path file, Path target) {
+        LOGGER.warn("Axiom blueprints: {} no longer leads to {}; tried again at the next start", file, target);
+        return Seeded.PENDING;
+    }
+
     /** The text of the instance's own axiom.json; null only when it is certain that there is none. */
-    private static String axiomText() throws IOException {
-        Path file = axiomConfig();
+    private static String axiomText(Path file) throws IOException {
         return ResourcePackUpdate.absent(file) ? null : Files.readString(file, StandardCharsets.UTF_8);
     }
 
-    private static boolean axiomTextIs(String text) {
+    private static boolean axiomTextIs(Path file, String text) {
         try {
-            return Objects.equals(axiomText(), text);
+            return Objects.equals(axiomText(file), text);
         } catch (IOException e) {
             return false;
         }

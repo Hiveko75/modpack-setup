@@ -35,14 +35,20 @@ public final class JsonSettings {
      * that appears before the new one is in place counts as a change too. Something that saves between the last look and the
      * replacement is not noticed.
      *
+     * <p>When the file, or a folder above it, is a link, everything is done in the one file it leads to at first. A link that
+     * leads somewhere else by then ends it, and neither file is replaced (after the last look, only the first one can be).
+     *
      * @return false when the change said that nothing is to be written
      * @throws JsonParseException when the file (or the default) is no group of settings; it is left as it is
-     * @throws IOException when it cannot be read or written, is gone all of a sudden, or keeps changing; it is left as it is
+     * @throws IOException when it cannot be read or written, is gone all of a sudden, keeps changing, or is a link that leads
+     *     somewhere else meanwhile
      */
     public static boolean change(Path file, Path modpackDefault, Edit edit) throws IOException {
+        Path target = ResourcePackUpdate.target(file);
         boolean wasThere = false;
         for (int attempt = 0; attempt < TRIES; attempt++) {
-            String text = text(file);
+            String text = text(target);
+            sameTarget(file, target);
             if (text == null && wasThere) throw new IOException(file + " was removed meanwhile");
             JsonObject json;
             try {
@@ -53,9 +59,16 @@ public final class JsonSettings {
             }
             wasThere |= text != null;
             if (!edit.apply(json)) return false;
-            if (ResourcePackUpdate.write(file, GSON.toJson(json) + "\n", () -> has(file, text))) return true;
+            boolean replaced = ResourcePackUpdate.replace(target, GSON.toJson(json) + "\n",
+                    () -> ResourcePackUpdate.leadsTo(file, target) && has(target, text));
+            sameTarget(file, target);
+            if (replaced) return true;
         }
         throw new IOException("something else keeps changing " + file);
+    }
+
+    private static void sameTarget(Path file, Path target) throws IOException {
+        if (!ResourcePackUpdate.leadsTo(file, target)) throw new IOException(file + " no longer leads to " + target);
     }
 
     /** Null only when it is certain that there is no such file. */
