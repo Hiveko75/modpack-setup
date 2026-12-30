@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Run from the repository root in GitHub Actions. No packaging or publishing.
+set -euo pipefail
+project=Hiveko75_modpack-setup
+output="$PWD/build/sonar"
+targets=(1.21.1 1.21.11 26.1.2 26.2 26.3 26.4)
+
+module() {
+    local name=$1 folder=$2 version=$3 java=25
+    local build="$output/$version"
+    [[ $version == 1.* ]] && java=21
+    local home="JAVA_HOME_${java}_X64"
+    modules+=("$name")
+    cat <<EOF
+$name.sonar.projectBaseDir=$folder
+$name.sonar.sources=.
+$name.sonar.java.source=$java
+$name.sonar.java.jdkHome=${!home}
+$name.sonar.java.binaries=$build/main
+$name.sonar.java.libraries=$(cat "$build/libraries")
+EOF
+}
+
+configure() {
+    local mc folder file relative
+    local -a modules=()
+    for mc in "${targets[@]}"; do
+        echo "::group::Minecraft $mc"
+        local -a args=(-I "$PWD/.github/sonar/bytecode.gradle" "-PanalysisTarget=$mc" analysisBytecode)
+        if [[ $mc == 1.* ]]; then
+            ./gradlew -p "mc$mc" "${args[@]}"
+        else
+            bash .github/mc-gradle.sh "$mc" "-Pmc=$mc" "${args[@]}"
+        fi
+        test -s "$output/$mc/libraries"
+        for folder in src/main platform/mc26 "platform/mc$mc"; do
+            local -a sources=()
+            mapfile -t sources < <(git ls-files "$folder/java/*.java")
+            (( ${#sources[@]} > 0 )) || { echo "Empty source root $folder"; exit 1; }
+            for file in "${sources[@]}"; do
+                relative=${file#"$folder/java/"}
+                test -f "$output/$mc/main/${relative%.java}.class" || { echo "Missing $mc class for $file"; exit 1; }
+            done
+        done
+        echo "::endgroup::"
+    done
+    {
+        echo "sonar.projectKey=$project"
+        echo "sonar.organization=hiveko75"
+        echo "sonar.sourceEncoding=UTF-8"
+        echo "sonar.sources=.github"
+        echo "sonar.java.source=25"
+        echo "sonar.java.binaries=$output/26.4/main"
+        # Index each shared file once. 26.3 consumes mc26 without the 26.4 rewrites.
+        module common src/main 26.4
+        module shared platform/mc26 26.3
+        for mc in "${targets[@]}"; do
+            module "mc${mc//./_}" "platform/mc$mc" "$mc"
+        done
+        local IFS=,
+        echo "sonar.modules=${modules[*]}"
+    } > sonar-project.properties
+    latest > "$output/previous"
+}
+
+api() {
+    curl --fail --silent --show-error --retry 3 --max-time 30 "https://sonarcloud.io/api/$1"
+}
+
+latest() {
+    api "project_analyses/search?project=$project&branch=main&ps=1" | jq -ec '.analyses[0]'
+}
+
+verify() {
+    local analysis previous page result
+    previous=$(jq -er '.key' "$output/previous")
+    for _ in {1..60}; do
+        analysis=$(latest)
+        if jq -e --arg old "$previous" --arg sha "$GITHUB_SHA" '.key != $old and .revision == $sha' <<< "$analysis" > /dev/null; then
+            break
+        fi
+        sleep 5
+    done
+    jq -e --arg old "$previous" --arg sha "$GITHUB_SHA" '.key != $old and .revision == $sha' <<< "$analysis"
+    git ls-files '*.java' | LC_ALL=C sort > "$output/tracked"
+    test -s "$output/tracked"
+    : > "$output/indexed"
+    for ((page=1; ; page++)); do
+        result=$(api "components/tree?component=$project&branch=main&qualifiers=FIL&ps=500&p=$page")
+        jq -r '.components[] | select(.language == "java") | .path' <<< "$result" >> "$output/indexed"
+        (( page * 500 < $(jq -er '.paging.total' <<< "$result") )) || break
+    done
+    [[ $(latest | jq -er '.key') == $(jq -er '.key' <<< "$analysis") ]] || exit 1
+    LC_ALL=C sort -o "$output/indexed" "$output/indexed"
+    diff -u "$output/tracked" "$output/indexed"
+    echo "Verified $(wc -l < "$output/indexed") Java files for $GITHUB_SHA"
+}
+
+case "$1" in
+    configure) configure ;;
+    verify) verify ;;
+    *) exit 2 ;;
+esac
