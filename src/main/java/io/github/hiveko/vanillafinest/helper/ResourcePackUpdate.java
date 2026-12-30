@@ -326,7 +326,7 @@ public final class ResourcePackUpdate {
      * and only that file is removed. A link is kept: the file it leads to is replaced. When that one cannot be found (on a
      * drive that is not connected, for example), nothing is written.
      */
-    static boolean write(Path file, String text, BooleanSupplier allowed) throws IOException {
+    public static boolean write(Path file, String text, BooleanSupplier allowed) throws IOException {
         ByteBuffer bytes = StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(text));
         Path target = Files.isSymbolicLink(file) ? file.toRealPath() : file; // fails for a link that leads nowhere
         Files.createDirectories(target.getParent());

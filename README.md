@@ -184,8 +184,9 @@ More folders Modpack Setup sets:
   other value is the folder to use (a full path).
 - When switched on, the Home folders module sets both to the shared Minecraft folder once (see
   above). For Axiom, a folder already set in Axiom's settings is kept, also while its drive is not connected. When
-  Axiom's folder cannot be set, it is tried again at the next start, unless you have changed it by then. By default
-  both stay empty (the instance's own folders).
+  Axiom's folder cannot be set or `axiom.json` cannot be read, it is tried again at the next start, unless you have chosen
+  a folder by then: on the setup screen (the instance's own folder counts too), or by setting one in Axiom, also when you
+  empty it again. By default both stay empty (the instance's own folders).
 - The setup screen's Folders page sets these folders; Mod Menu's Configure button for Modpack Setup opens the same
   screen. Axiom's own settings screen shows and changes the same Axiom setting.
 - In the file, a Windows path can be written with `/` (`D:/Pictures/Minecraft`), with `\\` or with single backslashes, but

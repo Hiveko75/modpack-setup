@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -145,6 +146,12 @@ public final class Folders {
         return path != null && path.isJsonPrimitive() ? path.getAsString().trim() : "";
     }
 
+    /** True when Axiom is running and has a blueprint folder set, also one that is not in axiom.json yet. */
+    public static boolean axiomSetInGame() {
+        String live = axiomLiveCustomPath();
+        return live != null && !live.isBlank();
+    }
+
     /** Axiom's blueprint folder setting in memory, or null when Axiom is not running or is different. */
     private static String axiomLiveCustomPath() {
         if (!FabricLoader.getInstance().isModLoaded("axiom")) return null;
@@ -160,22 +167,109 @@ public final class Folders {
         }
     }
 
-    private static boolean setAxiomCustomPath(String text) {
-        if (!text.isEmpty()) {
-            try {
-                Files.createDirectories(Paths.get(text));
-            } catch (InvalidPathException | IOException | SecurityException e) {
-                LOGGER.warn("Axiom blueprints: cannot create the folder \"{}\" ({}); not changed", text, e.toString());
-                return false;
+    /** What the Home folders module's automatic step came to. */
+    public enum Seeded {
+        /** The setting was not set and names the folder now. */
+        SET,
+        /** The setting is the player's choice and stays. */
+        KEPT,
+        /** Nothing changed: the file could not be read, has something unexpected in it, or could not be written. */
+        PENDING
+    }
+
+    /** What axiom.json says about the blueprint folder. */
+    private enum AxiomSetting { UNSET, EMPTY, FOLDER, UNKNOWN }
+
+    /**
+     * Sets Axiom's blueprint folder for the Home folders module, only when it is not set; {@link #set} is for what the
+     * player chooses. A file that cannot be read, or with another kind of value in that place, does not count as not
+     * set. The file is replaced only while it still has the text this was decided on; when it has changed, it is looked
+     * at again.
+     *
+     * @param emptyIsChoice whether an empty setting in axiom.json is the player's choice of the instance's own folder
+     */
+    public static Seeded seedAxiom(String folder, boolean emptyIsChoice) {
+        Path file = axiomConfig();
+        try {
+            for (int attempt = 0; attempt < 3; attempt++) {
+                String text = axiomText();
+                JsonObject json = text == null ? readAxiomConfig() : asObject(JsonParser.parseString(text));
+                AxiomSetting now = axiomSetting(json);
+                if (now == AxiomSetting.UNKNOWN) {
+                    LOGGER.warn("Axiom blueprints: the folder setting in {} is not readable; left as it is", file);
+                    return Seeded.PENDING;
+                }
+                // an empty value in the modpack's default file is nobody's choice
+                boolean chosenEmpty = now == AxiomSetting.EMPTY && emptyIsChoice && text != null;
+                if (now == AxiomSetting.FOLDER || chosenEmpty) return Seeded.KEPT;
+                if (!createFolder(folder)) return Seeded.PENDING;
+                putCustomPath(json, folder);
+                if (ResourcePackUpdate.write(file, GSON.toJson(json) + "\n", () -> axiomTextIs(text))) {
+                    setLiveCustomPath(folder);
+                    return Seeded.SET;
+                }
             }
+            LOGGER.warn("Axiom blueprints: something else keeps changing {}; left as it is", file);
+        } catch (IOException | JsonParseException | IllegalStateException e) {
+            LOGGER.warn("Axiom blueprints: {} could not be read or written ({}); left as it is", file, e.toString());
         }
-        JsonObject json = readAxiomConfig();
-        if (json == null) return false;
+        return Seeded.PENDING;
+    }
+
+    /** The text of the instance's own axiom.json; null only when it is certain that there is none. */
+    private static String axiomText() throws IOException {
+        Path file = axiomConfig();
+        return Files.notExists(file) ? null : Files.readString(file, StandardCharsets.UTF_8);
+    }
+
+    private static boolean axiomTextIs(String text) {
+        try {
+            return Objects.equals(axiomText(), text);
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static JsonObject asObject(JsonElement json) {
+        return json.isJsonObject() ? json.getAsJsonObject() : null;
+    }
+
+    private static AxiomSetting axiomSetting(JsonObject json) {
+        if (json == null) return AxiomSetting.UNKNOWN;
+        JsonElement part = json.get("blueprint");
+        if (part == null) return AxiomSetting.UNSET;
+        if (!part.isJsonObject()) return AxiomSetting.UNKNOWN;
+        JsonElement path = part.getAsJsonObject().get("customPath");
+        if (path == null) return AxiomSetting.UNSET;
+        if (!path.isJsonPrimitive() || !path.getAsJsonPrimitive().isString()) return AxiomSetting.UNKNOWN;
+        return path.getAsString().isBlank() ? AxiomSetting.EMPTY : AxiomSetting.FOLDER;
+    }
+
+    /** Axiom only uses a folder that is there. */
+    private static boolean createFolder(String folder) {
+        try {
+            Files.createDirectories(Paths.get(folder));
+            return true;
+        } catch (InvalidPathException | IOException | SecurityException e) {
+            LOGGER.warn("Axiom blueprints: cannot create the folder \"{}\" ({}); not changed", folder, e.toString());
+            return false;
+        }
+    }
+
+    /** False, with nothing changed, when "blueprint" is something else than a group of settings. */
+    private static boolean putCustomPath(JsonObject json, String text) {
         JsonElement part = json.get("blueprint");
         if (part != null && !part.isJsonObject()) return false;
         JsonObject blueprint = part == null ? new JsonObject() : part.getAsJsonObject();
         blueprint.addProperty("customPath", text);
         if (part == null) json.add("blueprint", blueprint);
+        return true;
+    }
+
+    private static boolean setAxiomCustomPath(String text) {
+        if (!text.isEmpty() && !createFolder(text)) return false;
+        JsonObject json = readAxiomConfig();
+        if (json == null || !putCustomPath(json, text)) return false;
         Path file = axiomConfig();
         try {
             ResourcePackUpdate.write(file, GSON.toJson(json) + "\n");
@@ -183,8 +277,15 @@ public final class Folders {
             LOGGER.warn("Axiom blueprints: cannot write {} ({})", file, e.toString());
             return false;
         }
-        // When Axiom is already running, also change its settings in memory, so it does not write the old
-        // value back when it saves its settings. The folder itself changes after a restart.
+        setLiveCustomPath(text);
+        return true;
+    }
+
+    /**
+     * When Axiom is already running, also changes its settings in memory, so it does not write the old value back when
+     * it saves its settings. The folder itself changes after a restart.
+     */
+    private static void setLiveCustomPath(String text) {
         try {
             Class<?> axiom = Class.forName("com.moulberry.axiom.Axiom", false, Folders.class.getClassLoader());
             Object config = axiom.getField("configuration").get(null);
@@ -195,7 +296,6 @@ public final class Folders {
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             // Axiom not there or different: the file is enough.
         }
-        return true;
     }
 
     /** Flashback and screenshots: the folder to use instead of the own one, created if needed; null for the own one. */

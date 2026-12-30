@@ -4,9 +4,11 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import com.google.gson.JsonElement;
@@ -67,6 +69,8 @@ public class SetupScreen extends Screen {
     private final List<Row> rows = new ArrayList<>();
     private final Map<Row, String> folders = new EnumMap<>(Row.class);
     private final Map<Row, String> foldersInitial = new EnumMap<>(Row.class);
+    /** The folders the player picked here, also when that is the one that was set already. */
+    private final Set<Row> foldersPicked = EnumSet.noneOf(Row.class);
     private List<Look.Profile> profiles = List.of();
     private Look.Profile profile, profileInitial;
     private List<Look.Shader> shaders = List.of();
@@ -701,6 +705,7 @@ public class SetupScreen extends Screen {
             if (p == preset) label = label.withStyle(ChatFormatting.YELLOW, ChatFormatting.UNDERLINE);
             Button b = button(label, cx + i * (bw + 6), y, bw, btn -> {
                 for (Row row : rows) folders.put(row, FolderSetup.target(p, row));
+                foldersPicked.addAll(rows);
                 rebuildWidgets();
             });
             b.active = p == Preset.MODPACK || FolderSetup.base(p) != null;
@@ -751,6 +756,7 @@ public class SetupScreen extends Screen {
                     FolderSetup.choose(path, chosen -> {
                         String v = FolderSetup.same(chosen, FolderSetup.effective(row, "")) ? "" : chosen.toString();
                         folders.put(row, v);
+                        foldersPicked.add(row);
                         if (Compat.screen() == this) rebuildWidgets();
                     }));
             if (SetupTexts.has("folders.change.tooltip")) change.setTooltip(Tooltip.create(text("folders.change.tooltip")));
@@ -979,6 +985,7 @@ public class SetupScreen extends Screen {
         if (edgesOn != null && edgesOn != edgesInitial) Integrations.Edges.set(edgesOn);
         for (Row row : rows) {
             if (!Objects.equals(folders.get(row), foldersInitial.get(row))) FolderSetup.write(row, folders.get(row));
+            else if (foldersPicked.contains(row)) FolderSetup.keep(row);
         }
         SetupModule.updatePointers();
         boolean shaderChanged = shader != null && !shader.equals(shaderInitial)

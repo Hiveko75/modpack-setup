@@ -210,6 +210,11 @@ final class FolderSetup {
         }
     }
 
+    /** The player chose the folder that was set already: nothing to write, but it is a choice. */
+    static void keep(Row row) {
+        if (row == Row.BLUEPRINTS) HomeFolders.axiomChosen();
+    }
+
     private static void writeScreenshots(String text) throws IOException {
         if (!FabricLoader.getInstance().isModLoaded("screenshotgallery")) {
             if (!Folders.set(Folders.SCREENSHOTS, text)) throw new IOException("the setting could not be saved");

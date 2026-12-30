@@ -6,6 +6,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.event.Event;
 
 import io.github.hiveko.vanillafinest.helper.HelperSettings;
+import io.github.hiveko.vanillafinest.helper.homefolders.HomeFolders;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -77,6 +78,7 @@ public class SetupModule implements ClientModInitializer {
             pointersPending = false;
             updatePointers();
         });
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> HomeFolders.watchAxiom());
         // opened from the tick after the title screen is shown, not from inside its init
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (openOver == null) return;
