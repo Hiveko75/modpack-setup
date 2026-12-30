@@ -108,6 +108,12 @@ public final class ResourcePackUpdate {
             if (!hasList(options)) return;
             LOGGER.warn("Resource pack profile: {} is missing or damaged, the list stays as it is", file);
         }
+        remember(file, version, remembered, known, failed);
+    }
+
+    /** Marks the update as done in the version file, and keeps the names of the modpack's packs for the next one. */
+    private static void remember(Path file, Version version, Path remembered, Set<String> known, boolean updateFailed) {
+        boolean failed = updateFailed;
         try {
             if (version != Version.KNOWN) write(file, "{\n  \"version\": 1\n}");
             String before = Files.isRegularFile(remembered) ? Files.readString(remembered) : "";
@@ -119,7 +125,7 @@ public final class ResourcePackUpdate {
             String list = (failed ? FAILED + "\n" : "") + String.join("\n", known) + "\n";
             if (!before.equals(list)) write(remembered, list);
         } catch (IOException | RuntimeException e) {
-            LOGGER.warn("Resource pack profile: could not write in {}", config, e);
+            LOGGER.warn("Resource pack profile: could not write in {}", remembered.getParent(), e);
         }
     }
 
@@ -317,11 +323,12 @@ public final class ResourcePackUpdate {
     /**
      * The same, but only when {@code allowed} still says yes right before the old file is replaced; otherwise the old file
      * stays and the answer is false. The file next to it has a name of its own each time, so two games never share one,
-     * and only that file is removed. A link is kept: the file it leads to is replaced.
+     * and only that file is removed. A link is kept: the file it leads to is replaced. When that one cannot be found (on a
+     * drive that is not connected, for example), nothing is written.
      */
     static boolean write(Path file, String text, BooleanSupplier allowed) throws IOException {
         ByteBuffer bytes = StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(text));
-        Path target = Files.isSymbolicLink(file) && Files.exists(file) ? file.toRealPath() : file;
+        Path target = Files.isSymbolicLink(file) ? file.toRealPath() : file; // fails for a link that leads nowhere
         Files.createDirectories(target.getParent());
         Set<PosixFilePermission> rights = null;
         if (Files.exists(target) && target.getFileSystem().supportedFileAttributeViews().contains("posix")) {

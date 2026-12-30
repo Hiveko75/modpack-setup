@@ -28,7 +28,8 @@ import org.slf4j.LoggerFactory;
  * moved to {@code datapacks-moved-by-vanilla-finest} in the world folder (kept, not deleted). The world then
  * opens with this version's data packs. A world that goes back and forth between versions gets the same data pack
  * again each time, so one that is already there as an identical copy is not kept twice; a different one with the same name
- * is kept beside it. Nothing in that folder is ever replaced.
+ * is kept beside it. Nothing in that folder is ever replaced. When a link makes both folders one and the same, every data
+ * pack stays where it is.
  */
 public final class RetiredDatapacks {
     private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
@@ -45,6 +46,11 @@ public final class RetiredDatapacks {
             Path movedDir = datapacks.resolveSibling(MOVED_DIR);
             try {
                 Files.createDirectories(movedDir);
+                if (Files.isSameFile(datapacks, movedDir)) { // the pack would be taken for its own copy, and deleted
+                    LOGGER.warn("Data packs: {} stays in world \"{}\": {} leads to the same folder as its data packs",
+                            name, datapacks.getParent().getFileName(), MOVED_DIR);
+                    continue;
+                }
                 for (int i = 1; !movedTo(pack, movedDir.resolve(i == 1 ? name : numbered(name, i))); i++) {
                     // a different one has that name: the next number
                 }

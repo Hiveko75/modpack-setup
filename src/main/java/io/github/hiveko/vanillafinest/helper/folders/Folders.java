@@ -15,6 +15,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.hiveko.vanillafinest.helper.HelperSettings;
 import io.github.hiveko.vanillafinest.helper.ModuleCheck;
+import io.github.hiveko.vanillafinest.helper.ResourcePackUpdate;
 import io.github.hiveko.vanillafinest.helper.homefolders.HomeFolders;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
@@ -177,8 +178,7 @@ public final class Folders {
         if (part == null) json.add("blueprint", blueprint);
         Path file = axiomConfig();
         try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(json) + "\n", StandardCharsets.UTF_8);
+            ResourcePackUpdate.write(file, GSON.toJson(json) + "\n");
         } catch (IOException e) {
             LOGGER.warn("Axiom blueprints: cannot write {} ({})", file, e.toString());
             return false;

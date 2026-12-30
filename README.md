@@ -89,7 +89,8 @@ Right before the game lists a world's data packs, the files named in
 `config/modpack-setup/retired-datapacks.txt` (one per line, from the modpack) are moved from the world's
 `datapacks` folder into `datapacks-moved-by-vanilla-finest` in the world folder. The log says which file was moved.
 Without the list file nothing happens. When a different file of the same name was moved out earlier, both are kept
-(`Name (2).zip`); when it is exactly the same file, one copy is kept there.
+(`Name (2).zip`); when it is exactly the same file, one copy is kept there. When a link makes both folders one and the
+same, the data packs stay where they are, and the log says so.
 
 ## Resource pack profile after an update
 

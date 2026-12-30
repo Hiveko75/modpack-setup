@@ -42,8 +42,6 @@ public final class HelperSettings {
      */
     private static final Pattern NETWORK_PATH = Pattern.compile(
             "\\s*folder\\.[^=:\\s]*\\s*[=:]\\s*\\\\\\\\[^\\\\]+\\\\(?![\\\\:=#!]|u[0-9a-fA-F]{4}).*");
-    /** A backslash and a u that is no character code: Properties refuses the whole file for it. */
-    private static final Pattern BROKEN_CODE = Pattern.compile("(?<!\\\\)(?:\\\\\\\\)*+\\\\u(?![0-9a-fA-F]{4})");
 
     static {
         OldFiles.takeOver(FabricLoader.getInstance().getConfigDir(), LOGGER);
@@ -109,12 +107,27 @@ public final class HelperSettings {
         StringBuilder out = new StringBuilder(text.length() + 16);
         for (String line : text.split("\r\n|\r|\n", -1)) {
             boolean literal = PLAIN_PATH.matcher(line).matches() || NETWORK_PATH.matcher(line).matches()
-                    || BROKEN_CODE.matcher(line).find();
+                    || hasBrokenCode(line);
             out.append(literal ? line.replace("\\", "\\\\") : line).append('\n');
         }
         Properties loaded = new Properties();
         loaded.load(new StringReader(out.toString()));
         return loaded;
+    }
+
+    /** A backslash and a u that is no character code: Properties refuses the whole file for it. */
+    private static boolean hasBrokenCode(String line) {
+        // a backslash and the character after it belong together, so an escaped backslash is passed over whole
+        for (int i = line.indexOf('\\'); i >= 0 && i + 1 < line.length(); i = line.indexOf('\\', i + 2)) {
+            if (line.charAt(i + 1) == 'u' && !isCode(line, i + 2)) return true;
+        }
+        return false;
+    }
+
+    /** True for four hexadecimal digits from this position on. */
+    private static boolean isCode(String line, int start) {
+        return line.length() >= start + 4
+                && line.substring(start, start + 4).chars().allMatch(c -> "0123456789abcdefABCDEF".indexOf(c) >= 0);
     }
 
     /**
