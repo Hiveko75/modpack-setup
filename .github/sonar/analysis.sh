@@ -32,14 +32,14 @@ configure() {
         else
             bash .github/mc-gradle.sh "$mc" "-Pmc=$mc" "${args[@]}"
         fi
-        test -s "$output/$mc/libraries"
+        [[ -s "$output/$mc/libraries" ]]
         for folder in src/main platform/mc26 "platform/mc$mc"; do
             local -a sources=()
             mapfile -t sources < <(git ls-files "$folder/java/*.java")
             (( ${#sources[@]} > 0 )) || { echo "Empty source root $folder"; exit 1; }
             for file in "${sources[@]}"; do
                 relative=${file#"$folder/java/"}
-                test -f "$output/$mc/main/${relative%.java}.class" || { echo "Missing $mc class for $file"; exit 1; }
+                [[ -f "$output/$mc/main/${relative%.java}.class" ]] || { echo "Missing $mc class for $file"; exit 1; }
             done
         done
         echo "::endgroup::"
@@ -83,7 +83,7 @@ verify() {
     done
     jq -e --arg old "$previous" --arg sha "$GITHUB_SHA" '.key != $old and .revision == $sha' <<< "$analysis"
     git ls-files '*.java' | LC_ALL=C sort > "$output/tracked"
-    test -s "$output/tracked"
+    [[ -s "$output/tracked" ]]
     : > "$output/indexed"
     for ((page=1; ; page++)); do
         result=$(api "components/tree?component=$project&branch=main&qualifiers=FIL&ps=500&p=$page")
