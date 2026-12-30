@@ -986,13 +986,7 @@ public class SetupScreen extends Screen {
         }
         if (gradientsOn != null && gradientsOn != gradientsInitial) Integrations.Cbbg.set(gradientsOn);
         if (edgesOn != null && edgesOn != edgesInitial) Integrations.Edges.set(edgesOn);
-        for (Row row : rows) {
-            if (!Objects.equals(folders.get(row), foldersInitial.get(row))) FolderSetup.write(row, folders.get(row));
-            else if (foldersPicked.contains(row) && !FolderSetup.keep(row, folders.get(row))) {
-                LOGGER.warn("Setup screen: it is not certain that the {} folder is saved; if it is another one after a restart, "
-                        + "choose it again on this screen", row);
-            }
-        }
+        applyFolders();
         SetupModule.updatePointers();
         boolean shaderChanged = shader != null && !shader.equals(shaderInitial)
                 && Integrations.Iris.installed() && !Integrations.runningOnVulkan();
@@ -1002,6 +996,16 @@ public class SetupScreen extends Screen {
         Compat.setScreen(parent);
         if (shaderChanged) Integrations.Iris.apply(shader.file());
         if (profileChanged) Look.applyProfile(profile);
+    }
+
+    private void applyFolders() {
+        for (Row row : rows) {
+            if (!Objects.equals(folders.get(row), foldersInitial.get(row))) FolderSetup.write(row, folders.get(row));
+            else if (foldersPicked.contains(row) && !FolderSetup.keep(row, folders.get(row))) {
+                LOGGER.warn("Setup screen: it is not certain that the {} folder is saved; if it is another one after a restart, "
+                        + "choose it again on this screen", row);
+            }
+        }
     }
 
     /** Puts the picture into the texture {@link #PREVIEW} unless it is there already; false if it can't be read. */
