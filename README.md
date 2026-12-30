@@ -182,7 +182,11 @@ More folders Modpack Setup sets:
   (the instance's own folders).
 - The setup screen's Folders page sets these folders; Mod Menu's Configure button for Modpack Setup opens the same
   screen. Axiom's own settings screen shows and changes the same Axiom setting.
-- In the file, a Windows path can be written with `/`, with `\\` or with single backslashes.
+- In the file, a Windows path can be written with `/` (`D:/Pictures/Minecraft`), with `\\` or with single backslashes, but
+  use the same way for the whole path. The same goes for a folder on the network: `//server/share/folder` is the simplest,
+  `\\server\share\folder` as Windows shows it works too, and with doubled backslashes it is `\\\\server\\share\\folder`.
+- When `config/modpack-setup.properties` cannot be read or written, the two folders kept in it stay as they were, whatever
+  is chosen on the setup screen. The log says so.
 - Flashback reads the setting each time (a change counts at once); Axiom only at start-up.
 - Screenshots without Screenshot Gallery: new screenshots go to the new folder at once. With Essential (26.3),
   its Screenshot Manager picks up the folder when the game starts, so it shows the new folder after a restart (the

@@ -109,8 +109,7 @@ public final class Folders {
     public static boolean set(Folder folder, String value) {
         String text = value == null ? "" : value.trim();
         if (folder == AXIOM) return setAxiomCustomPath(text);
-        HelperSettings.set(folder.key, text);
-        return true;
+        return HelperSettings.setIfSaved(folder.key, text);
     }
 
     // ---- Axiom: its own "blueprint.customPath" setting in config/axiom/axiom.json ----

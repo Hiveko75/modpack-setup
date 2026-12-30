@@ -38,6 +38,8 @@ import org.slf4j.LoggerFactory;
  * <ul>
  *   <li>Packs the player added stay on, above the same pack as before or at the very top. Packs that came with an earlier version of the
  *       modpack go: they are in {@link #OLD_PACKS}, or in {@link #KNOWN_PACKS}, written at every start.</li>
+ *   <li>When an update fails, the list stays as it is until the next update of the modpack. The packs of the version before
+ *       are kept in {@link #KNOWN_PACKS} until then: otherwise they would count as the player's own.</li>
  *   <li>A list that fits no profile of the modpack, or fits a profile of the player's own at least as well, is not changed.</li>
  *   <li>The game drops a pack made for another Minecraft version from the list, unless options.txt also names it as
  *       accepted. The profile's packs are therefore all named there; the game itself takes the ones that fit off again.</li>
@@ -50,6 +52,8 @@ public final class ResourcePackUpdate {
     private static final String OLD_PACKS = "/modpack-setup.old-resource-packs.txt";
     /** In the config folder: the packs the modpack's profiles named at the last start. */
     private static final String KNOWN_PACKS = "modpack-setup/known-resource-packs.txt";
+    /** First line of {@link #KNOWN_PACKS} after an update that failed. */
+    private static final String FAILED = "# The last update of the resource pack list failed; packs of earlier versions are kept here";
     private static final String KEY = "resourcePacks:";
     /** In options.txt: the packs that stay on although they are made for another Minecraft version. */
     private static final String ACCEPTED_KEY = "incompatibleResourcePacks:";
@@ -74,15 +78,23 @@ public final class ResourcePackUpdate {
         if (known.isEmpty()) return;
         Path version = packedPacks.resolve("__version.json");
         Path remembered = config.resolve(KNOWN_PACKS);
+        boolean updating = isUpdate(version);
+        boolean failed = false;
         try {
-            if (isUpdate(version) && !update(game.resolve("options.txt"), packedPacks, profiles, known, remembered)) return;
+            if (updating && !update(game.resolve("options.txt"), packedPacks, profiles, known, remembered)) return;
         } catch (IOException | RuntimeException e) {
+            failed = true;
             LOGGER.warn("Resource pack profile: not updated, the list stays as it is", e);
         }
         try {
-            if (isUpdate(version)) write(version, "{\n  \"version\": 1\n}");
-            String list = String.join("\n", known) + "\n";
-            if (!Files.isRegularFile(remembered) || !Files.readString(remembered).equals(list)) write(remembered, list);
+            if (updating) write(version, "{\n  \"version\": 1\n}");
+            String before = Files.isRegularFile(remembered) ? Files.readString(remembered) : "";
+            if (!updating && before.startsWith(FAILED)) return; // kept until an update works
+            if (failed) {
+                before.lines().filter(line -> !line.startsWith("#")).forEach(known::add);
+            }
+            String list = (failed ? FAILED + "\n" : "") + String.join("\n", known) + "\n";
+            if (!before.equals(list)) write(remembered, list);
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Resource pack profile: could not write in {}", config, e);
         }

@@ -120,7 +120,7 @@ public class HomeFolders implements PreLaunchEntrypoint {
             if (HelperSettings.has(doneKey)) continue;
             if (!HelperSettings.has(folder.key)) {
                 Path shared = folder.shared();
-                Folders.set(folder, shared.toString());
+                if (!Folders.set(folder, shared.toString())) continue; // the log says why; tried again at the next start
                 LOGGER.info("Home folders module: {} folder is {}", folder.title, shared);
             }
             HelperSettings.set(doneKey, "true");
@@ -139,8 +139,7 @@ public class HomeFolders implements PreLaunchEntrypoint {
         if (!isFolder(current)) {
             String earlier = HelperSettings.get(Folders.AXIOM.key, "").trim();
             String target = !earlier.isEmpty() ? earlier : Folders.AXIOM.shared().toString();
-            Folders.set(Folders.AXIOM, target);
-            LOGGER.info("Home folders module: {} folder is {}", Folders.AXIOM.title, target);
+            if (Folders.set(Folders.AXIOM, target)) LOGGER.info("Home folders module: {} folder is {}", Folders.AXIOM.title, target);
         }
         HelperSettings.set(doneKey, "true");
     }

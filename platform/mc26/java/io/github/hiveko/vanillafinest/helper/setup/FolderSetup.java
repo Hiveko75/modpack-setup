@@ -177,7 +177,8 @@ final class FolderSetup {
     // ---------------------------------------------------------------- writing
 
     /**
-     * Writes one folder setting ("" = the mod's own folder). The folder is created first. When a mod's settings file
+     * Writes one folder setting ("" = the mod's own folder). The folder is created first. A setting that could not be
+     * saved stays as it was: no shortcut is made for it, and the log says so. When a mod's settings file
      * has to be changed directly and cannot be read, it is left as it is: it may hold all of that mod's settings.
      */
     static void write(Row row, String value) {
@@ -208,7 +209,7 @@ final class FolderSetup {
 
     private static void writeScreenshots(String text) throws IOException {
         if (!FabricLoader.getInstance().isModLoaded("screenshotgallery")) {
-            Folders.set(Folders.SCREENSHOTS, text);
+            if (!Folders.set(Folders.SCREENSHOTS, text)) throw new IOException("the setting could not be saved");
             return;
         }
         Object config = screenshotGalleryConfig();
@@ -250,7 +251,7 @@ final class FolderSetup {
 
     private static void writeReplays(String text) throws IOException {
         if (!FabricLoader.getInstance().isModLoaded("flashback-settings")) {
-            Folders.set(Folders.FLASHBACK, text);
+            if (!Folders.set(Folders.FLASHBACK, text)) throw new IOException("the setting could not be saved");
             return;
         }
         try {

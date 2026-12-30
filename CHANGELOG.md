@@ -6,10 +6,14 @@
   versions the module accepts there. (30 Dec, not tried in the game yet.)
 - **Resource pack profile after an update, two corrections:** packs of the profile that are made for another Minecraft
   version, like some in Bare Bones, stay on when an update adds or renames them; the game took them off. And a list that
-  fits a profile you saved yourself as well as one of the modpack's counts as yours and is not changed. (30 Dec, not
-  tried in the game yet.)
+  fits a profile you saved yourself as well as one of the modpack's counts as yours and is not changed. When such an
+  update fails, the next one still knows which packs came from the modpack. (30 Dec, not tried in the game yet.)
 - **Windows paths in `config/modpack-setup.properties`:** a folder written by hand with single backslashes, like
-  `C:\users\me\Pictures`, is read as it was meant. Before, it was ignored or the whole file could not be read. (30 Dec.)
+  `C:\users\me\Pictures` or `\\server\share\Pictures`, is read as it was meant. Before, it was ignored or the whole file
+  could not be read. (30 Dec.)
+- **A folder that could not be saved** (the replay folder, or the screenshot folder without Screenshot Gallery): when Modpack
+  Setup's settings file cannot be read or written, the folder stays as it was. Before, the log said it was changed and a
+  shortcut to it was made. (30 Dec.)
 - **Your files are left alone in more cases (30 Dec):**
   - a settings file of Screenshot Gallery, Litematica or Flashback Settings that cannot be read is no longer written over
     when a folder is chosen;

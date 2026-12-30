@@ -19,7 +19,8 @@ import org.slf4j.LoggerFactory;
  * an edit by hand counts without a restart where the module reads its setting each time.
  *
  * <p>In this file format a backslash starts an escape, so a Windows path has to be written with two of them (or with
- * /). A path written by hand with single ones ({@code C:\Games\me}) is read as it was meant: see {@link #parse}.
+ * /). A path written by hand with single ones ({@code C:\Games\me}, or {@code \\server\share} for a folder setting) is
+ * read as it was meant: see {@link #parse}.
  * A file that cannot be read at all is never written over.
  */
 public final class HelperSettings {
@@ -31,6 +32,12 @@ public final class HelperSettings {
     private static boolean unreadable;
     /** A line with a Windows path in single backslashes. The lines this class writes have the colon escaped as well. */
     private static final Pattern PLAIN_PATH = Pattern.compile("[^=:]*[=:]\\s*[A-Za-z]:\\\\(?!\\\\).*");
+    /**
+     * A folder setting with a network path in single backslashes ({@code \\server\share}). A value this class wrote is not
+     * taken for one: after its first name come two backslashes, or one with a character code or an escaped sign.
+     */
+    private static final Pattern NETWORK_PATH = Pattern.compile(
+            "\\s*folder\\.[^=:\\s]*\\s*[=:]\\s*\\\\\\\\[^\\\\]+\\\\(?![\\\\:=#!]|u[0-9a-fA-F]{4}).*");
     /** A backslash and a u that is no character code: Properties refuses the whole file for it. */
     private static final Pattern BROKEN_CODE = Pattern.compile("(?<!\\\\)(?:\\\\\\\\)*\\\\u(?![0-9a-fA-F]{4})");
 
@@ -57,10 +64,20 @@ public final class HelperSettings {
         return load().containsKey(key);
     }
 
-    /** Sets a key and writes the file. */
+    /** Sets a key and writes the file. When it cannot be written, the change counts until the game closes. */
     public static synchronized void set(String key, String value) {
         load().setProperty(key, value == null ? "" : value);
         save();
+    }
+
+    /** Sets a key and writes the file; when it cannot be written, the key stays as it was and the answer is false. */
+    public static synchronized boolean setIfSaved(String key, String value) {
+        Properties now = load();
+        Object before = now.setProperty(key, value == null ? "" : value);
+        if (save()) return true;
+        if (before == null) now.remove(key); else now.put(key, before);
+        LOGGER.warn("{} is not changed: {} could not be read or written", key, file());
+        return false;
     }
 
     private static Properties load() {
@@ -73,7 +90,7 @@ public final class HelperSettings {
                 try {
                     loaded = parse(Files.readString(file, StandardCharsets.ISO_8859_1));
                 } catch (IOException | IllegalArgumentException e) {
-                    LOGGER.warn("Could not read {}; it is left as it is, and changes count until the game closes", file, e);
+                    LOGGER.warn("Could not read {}; it is left as it is, and changes are not saved", file, e);
                     unreadable = true;
                     if (props != null) loaded = props;
                 }
@@ -88,7 +105,8 @@ public final class HelperSettings {
     static Properties parse(String text) throws IOException {
         StringBuilder out = new StringBuilder(text.length() + 16);
         for (String line : text.split("\r\n|\r|\n", -1)) {
-            boolean literal = PLAIN_PATH.matcher(line).matches() || BROKEN_CODE.matcher(line).find();
+            boolean literal = PLAIN_PATH.matcher(line).matches() || NETWORK_PATH.matcher(line).matches()
+                    || BROKEN_CODE.matcher(line).find();
             out.append(literal ? line.replace("\\", "\\\\") : line).append('\n');
         }
         Properties loaded = new Properties();
@@ -96,16 +114,19 @@ public final class HelperSettings {
         return loaded;
     }
 
-    private static void save() {
-        if (unreadable) return;
+    /** False when the file could not be written, or is left alone because it could not be read. */
+    private static boolean save() {
+        if (unreadable) return false;
         Path file = file();
         try {
             StringWriter out = new StringWriter();
             props.store(out, COMMENT);
             ResourcePackUpdate.write(file, ascii(out.toString()));
             loadedStamp = stamp(file);
+            return true;
         } catch (IOException e) {
             LOGGER.warn("Could not write {}", file, e);
+            return false;
         }
     }
 
