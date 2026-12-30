@@ -58,12 +58,8 @@ public class HomeFolders implements PreLaunchEntrypoint {
     static final String MARKER = "modpack-setup.home-folders.done";
     /** Off by default since 1.1.1: folders stay in the instance unless the player asks for the shared folder. */
     public static final String ENABLED_KEY = "homefolders.enabled";
+    /** There once Axiom's blueprint folder was set here, or chosen by the player. */
     private static final String AXIOM_DONE_KEY = "homefolders.axiom.config.done";
-    /** There once Axiom's blueprint setting could not be changed; see {@link #emptiedSince}. */
-    private static final String AXIOM_FAILED_KEY = "homefolders.axiom.config.failed";
-    private static final String AXIOM_FAILED = "true";
-    /** Axiom's folder could not be set at this start, and the player has not chosen one since. */
-    private static boolean axiomPending;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     @Override
@@ -138,17 +134,15 @@ public class HomeFolders implements PreLaunchEntrypoint {
      * it already names a folder, also one that is not there now (on a drive that is not connected, for example): the
      * modpack sets none itself, so it is the player's choice. 1.1.0 kept the folder in the helper's settings instead
      * ("folder.axiom.blueprints"); that value is carried over when there is one. When it cannot be set, or axiom.json
-     * cannot be read, it is tried again at the next start, unless the player has chosen a folder by then.
+     * cannot be read, it is tried again at the next start, unless the player has chosen a folder on the setup screen by then.
      */
     private static void axiomOnce() {
         if (HelperSettings.has(AXIOM_DONE_KEY)) return;
         String earlier = HelperSettings.get(Folders.AXIOM.key, "").trim();
         String target = !earlier.isEmpty() ? earlier : Folders.AXIOM.shared().toString();
-        Folders.Seeded result = Folders.seedAxiom(target, emptiedSince(HelperSettings.get(AXIOM_FAILED_KEY, "")));
+        Folders.Seeded result = Folders.seedAxiom(target);
         if (result == Folders.Seeded.PENDING) {
             LOGGER.warn("Home folders module: {} folder not set, tried again at the next start", Folders.AXIOM.title);
-            if (!HelperSettings.has(AXIOM_FAILED_KEY)) HelperSettings.set(AXIOM_FAILED_KEY, AXIOM_FAILED);
-            axiomPending = true;
             return;
         }
         if (result == Folders.Seeded.SET) LOGGER.info("Home folders module: {} folder is {}", Folders.AXIOM.title, target);
@@ -156,26 +150,11 @@ public class HomeFolders implements PreLaunchEntrypoint {
     }
 
     /**
-     * Whether an empty setting means that the player went back to the instance's own folder after a failed try. Two
-     * revisions of 30 December 2026 kept the setting of that moment in the mark; when that was a folder, someone has
-     * emptied the setting since. The mark written now only says that a try failed.
+     * The player chose Axiom's folder on the setup screen, the instance's own one or another: this module leaves it alone
+     * from then on, also when it is switched on later.
      */
-    private static boolean emptiedSince(String mark) {
-        return !mark.isBlank() && !mark.trim().equals(AXIOM_FAILED);
-    }
-
-    /** The player chose Axiom's folder on the setup screen: a failed first try is not made again, whatever they chose. */
     public static void axiomChosen() {
-        if (HelperSettings.has(AXIOM_FAILED_KEY)) HelperSettings.set(AXIOM_DONE_KEY, "true");
-        axiomPending = false;
-    }
-
-    /**
-     * Each tick, after a failed try: a folder set in Axiom itself is the player's choice as well. Seen while the game runs,
-     * because one that is taken out again before the game closes leaves nothing in axiom.json.
-     */
-    public static void watchAxiom() {
-        if (axiomPending && Folders.axiomSetInGame()) axiomChosen();
+        if (!HelperSettings.has(AXIOM_DONE_KEY)) HelperSettings.set(AXIOM_DONE_KEY, "true");
     }
 
     /** The launcher's Minecraft folder, as One World Folder detects it, under the real home folder; null on an unknown system. */

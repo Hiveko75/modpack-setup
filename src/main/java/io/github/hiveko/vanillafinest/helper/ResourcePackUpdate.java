@@ -125,7 +125,7 @@ public final class ResourcePackUpdate {
             String list = (failed ? FAILED + "\n" : "") + String.join("\n", known) + "\n";
             if (!before.equals(list)) write(remembered, list);
         } catch (IOException | RuntimeException e) {
-            LOGGER.warn("Resource pack profile: could not write {} or {}", file, remembered, e);
+            LOGGER.warn("Resource pack profile: could not read or write {} or {}", file, remembered, e);
         }
     }
 

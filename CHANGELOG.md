@@ -27,10 +27,10 @@
   - a settings file that is a link to a drive that is not connected is not replaced by an ordinary file.
 - **Damaged `__version.json` of Packed Packs:** when the file is missing or cannot be read, the resource packs stay as you set
   them. Only an update of the modpack applies the profile again. (30 Dec, not tried in the game yet.)
-- **Blueprint folder with the Home folders module:** when Axiom's folder cannot be set, it is tried again at the next start,
-  unless you have chosen a folder by then, on the setup screen or in Axiom. That can be the instance's own folder too. A
-  folder you have set in Axiom stays, also while its drive is not connected, and an `axiom.json` that cannot be read is left
-  as it is. (30 Dec, not tried in the game yet.)
+- **Blueprint folder with the Home folders module:** when Axiom's folder cannot be set, it is tried again at the next start.
+  A choice you finish on the setup screen is kept, also the instance's own folder. A folder you have set in Axiom stays, also
+  while its drive is not connected, and an `axiom.json` that cannot be read is left as it is. (30 Dec, not tried in the game
+  yet.)
 - **Screenshot folder on 1.21.11 without Screenshot Gallery:** the setting had no effect there. (30 Dec, not tried in the
   game yet.)
 - **Fabric API is required**, as the setup screen does not work without it. The modpacks have it. (30 Dec.)

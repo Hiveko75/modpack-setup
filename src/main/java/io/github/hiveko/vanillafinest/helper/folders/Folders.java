@@ -146,12 +146,6 @@ public final class Folders {
         return path != null && path.isJsonPrimitive() ? path.getAsString().trim() : "";
     }
 
-    /** True when Axiom is running and has a blueprint folder set, also one that is not in axiom.json yet. */
-    public static boolean axiomSetInGame() {
-        String live = axiomLiveCustomPath();
-        return live != null && !live.isBlank();
-    }
-
     /** Axiom's blueprint folder setting in memory, or null when Axiom is not running or is different. */
     private static String axiomLiveCustomPath() {
         if (!FabricLoader.getInstance().isModLoaded("axiom")) return null;
@@ -178,17 +172,15 @@ public final class Folders {
     }
 
     /** What axiom.json says about the blueprint folder. */
-    private enum AxiomSetting { UNSET, EMPTY, FOLDER, UNKNOWN }
+    private enum AxiomSetting { EMPTY, FOLDER, UNKNOWN }
 
     /**
      * Sets Axiom's blueprint folder for the Home folders module, only when it is not set; {@link #set} is for what the
      * player chooses. A file that cannot be read, or with another kind of value in that place, does not count as not
      * set. The file is replaced only while it still has the text this was decided on; when it has changed, it is looked
      * at again.
-     *
-     * @param emptyIsChoice whether an empty setting in axiom.json is the player's choice of the instance's own folder
      */
-    public static Seeded seedAxiom(String folder, boolean emptyIsChoice) {
+    public static Seeded seedAxiom(String folder) {
         Path file = axiomConfig();
         try {
             for (int attempt = 0; attempt < 3; attempt++) {
@@ -199,9 +191,7 @@ public final class Folders {
                     LOGGER.warn("Axiom blueprints: the folder setting in {} is not readable; left as it is", file);
                     return Seeded.PENDING;
                 }
-                // an empty value in the modpack's default file is nobody's choice
-                boolean chosenEmpty = now == AxiomSetting.EMPTY && emptyIsChoice && text != null;
-                if (now == AxiomSetting.FOLDER || chosenEmpty) return Seeded.KEPT;
+                if (now == AxiomSetting.FOLDER) return Seeded.KEPT;
                 if (!createFolder(folder)) return Seeded.PENDING;
                 putCustomPath(json, folder);
                 if (ResourcePackUpdate.write(file, GSON.toJson(json) + "\n", () -> axiomTextIs(text))) {
@@ -237,10 +227,10 @@ public final class Folders {
     private static AxiomSetting axiomSetting(JsonObject json) {
         if (json == null) return AxiomSetting.UNKNOWN;
         JsonElement part = json.get("blueprint");
-        if (part == null) return AxiomSetting.UNSET;
+        if (part == null) return AxiomSetting.EMPTY;
         if (!part.isJsonObject()) return AxiomSetting.UNKNOWN;
         JsonElement path = part.getAsJsonObject().get("customPath");
-        if (path == null) return AxiomSetting.UNSET;
+        if (path == null) return AxiomSetting.EMPTY;
         if (!path.isJsonPrimitive() || !path.getAsJsonPrimitive().isString()) return AxiomSetting.UNKNOWN;
         return path.getAsString().isBlank() ? AxiomSetting.EMPTY : AxiomSetting.FOLDER;
     }
