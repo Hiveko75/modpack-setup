@@ -163,15 +163,25 @@ public class HomeFolders implements PreLaunchEntrypoint {
     /**
      * The player chose Axiom's folder on the setup screen, the instance's own one ("") or another: this module leaves it
      * alone from then on, also when it is switched on later. The file is looked at too, not only this game's setting:
-     * another game may have filled it since. False when the folder could not be saved (the log says why).
+     * another game may have filled it since. False when the folder could not be saved (the log says why). When it was set
+     * already and only the file cannot be read, the file is left as it is and the choice still counts, but the answer is
+     * false too: the file may name another folder.
      */
     public static boolean chooseAxiom(String folder) {
         try (AxiomLock lock = AxiomLock.take(AXIOM_WAIT_MILLIS)) {
             if (lock.busy()) LOGGER.warn("{}: another game is still setting the folder; the choice is saved without waiting", Folders.AXIOM.title);
-            boolean there = Folders.current(Folders.AXIOM).equals(folder) && Folders.value(Folders.AXIOM).equals(folder);
+            boolean checked = true;
+            boolean there = Folders.current(Folders.AXIOM).equals(folder);
+            if (there) {
+                Optional<String> saved = Folders.axiomSaved();
+                checked = saved.isPresent();
+                there = saved.isEmpty() || saved.get().equals(folder);
+            }
             if (!there && !Folders.set(Folders.AXIOM, folder)) return false;
+            if (!checked) LOGGER.warn("{}: the chosen folder could not be checked in axiom.json and may be another one after a restart; "
+                    + "if so, choose it again on the setup screen", Folders.AXIOM.title);
             if (!HelperSettings.has(AXIOM_DONE_KEY)) HelperSettings.set(AXIOM_DONE_KEY, "true");
-            return true;
+            return checked;
         }
     }
 

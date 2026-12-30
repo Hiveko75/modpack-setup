@@ -31,7 +31,8 @@
   A folder you have set in Axiom stays, also while its drive is not connected, and the module then leaves the setting alone for
   good. A folder you pick on the setup screen counts as well, also the instance's own folder, as long as it could be saved.
   Until one of these has happened, a setting that is empty in Axiom can still be filled. An `axiom.json` that cannot be read is
-  left as it is. Two games started from the same instance take turns here. (30 Dec, not tried in the game yet.)
+  left as it is. When two games run from the same instance, Modpack Setup's own changes to this setting take turns; Axiom's
+  settings screen does not take part. (30 Dec, not tried in the game yet.)
 - **Screenshot folder on 1.21.11 without Screenshot Gallery:** the setting had no effect there. (30 Dec, not tried in the
   game yet.)
 - **Fabric API is required**, as the setup screen does not work without it. The modpacks have it. (30 Dec.)

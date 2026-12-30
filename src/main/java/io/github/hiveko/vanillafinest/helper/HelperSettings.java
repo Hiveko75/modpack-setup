@@ -33,7 +33,7 @@ public final class HelperSettings {
     /** The file as it was read or written last; null without a file. */
     private static String loadedText;
     /** The file is there but could not be read: changes stay in memory, the file is left alone. */
-    private static boolean unreadable;
+    private static boolean unreadable = false;
     /** A line with a Windows path in single backslashes. The lines this class writes have the colon escaped as well. */
     private static final Pattern PLAIN_PATH = Pattern.compile("[^=:]*[=:]\\s*[A-Za-z]:\\\\(?!\\\\).*");
     /**

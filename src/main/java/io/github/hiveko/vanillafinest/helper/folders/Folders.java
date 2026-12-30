@@ -7,6 +7,7 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
 import com.google.gson.Gson;
@@ -240,6 +241,22 @@ public final class Folders {
         if (path == null) return AxiomSetting.EMPTY;
         if (!path.isJsonPrimitive() || !path.getAsJsonPrimitive().isString()) return AxiomSetting.UNKNOWN;
         return path.getAsString().isBlank() ? AxiomSetting.EMPTY : AxiomSetting.FOLDER;
+    }
+
+    /** Axiom's blueprint folder in axiom.json, "" for none; nothing when the file cannot be read or has something else there. */
+    public static Optional<String> axiomSaved() {
+        try {
+            String text = axiomText();
+            JsonObject json = text == null ? readAxiomConfig() : asObject(JsonParser.parseString(text));
+            return switch (axiomSetting(json)) {
+                case EMPTY -> Optional.of("");
+                case FOLDER -> Optional.of(json.getAsJsonObject("blueprint").get("customPath").getAsString().trim());
+                case UNKNOWN -> Optional.empty();
+            };
+        } catch (IOException | JsonParseException | IllegalStateException e) {
+            LOGGER.warn("Axiom blueprints: {} is not readable ({})", axiomConfig(), e.toString());
+            return Optional.empty();
+        }
     }
 
     /** Axiom only uses a folder that is there. */
