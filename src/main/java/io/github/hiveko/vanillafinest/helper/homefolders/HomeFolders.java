@@ -155,9 +155,9 @@ public class HomeFolders implements PreLaunchEntrypoint {
         }
     }
 
-    /** Read from the file each time it has changed, so a choice saved by another game counts at once. */
+    /** Read from the file each time, so a choice saved by another game counts at once; not open when that is uncertain. */
     private static boolean axiomOpen() {
-        return HelperSettings.readable() && !HelperSettings.has(AXIOM_DONE_KEY);
+        return HelperSettings.missing(AXIOM_DONE_KEY);
     }
 
     /**
@@ -178,8 +178,7 @@ public class HomeFolders implements PreLaunchEntrypoint {
                 there = saved.isEmpty() || saved.get().equals(folder);
             }
             if (!there && !Folders.set(Folders.AXIOM, folder)) return false;
-            if (!checked) LOGGER.warn("{}: the chosen folder could not be checked in axiom.json and may be another one after a restart; "
-                    + "if so, choose it again on the setup screen", Folders.AXIOM.title);
+            if (!checked) LOGGER.warn("{}: the chosen folder could not be checked in axiom.json; the file is left as it is", Folders.AXIOM.title);
             if (!HelperSettings.has(AXIOM_DONE_KEY)) HelperSettings.set(AXIOM_DONE_KEY, "true");
             return checked;
         }

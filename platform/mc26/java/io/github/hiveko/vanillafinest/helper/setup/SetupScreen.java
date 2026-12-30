@@ -33,6 +33,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The Vanilla Finest setup screen: one screen for everything the player sets, in five steps (Welcome,
@@ -67,6 +69,7 @@ public class SetupScreen extends Screen {
     private Boolean gradientsOn, edgesOn;
     private boolean gradientsInitial, edgesInitial;
     private final List<Row> rows = new ArrayList<>();
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
     private final Map<Row, String> folders = new EnumMap<>(Row.class);
     private final Map<Row, String> foldersInitial = new EnumMap<>(Row.class);
     /** The folders the player picked here, also when that is the one that was set already. */
@@ -985,7 +988,10 @@ public class SetupScreen extends Screen {
         if (edgesOn != null && edgesOn != edgesInitial) Integrations.Edges.set(edgesOn);
         for (Row row : rows) {
             if (!Objects.equals(folders.get(row), foldersInitial.get(row))) FolderSetup.write(row, folders.get(row));
-            else if (foldersPicked.contains(row)) FolderSetup.keep(row, folders.get(row));
+            else if (foldersPicked.contains(row) && !FolderSetup.keep(row, folders.get(row))) {
+                LOGGER.warn("Setup screen: it is not certain that the {} folder is saved; if it is another one after a restart, "
+                        + "choose it again on this screen", row);
+            }
         }
         SetupModule.updatePointers();
         boolean shaderChanged = shader != null && !shader.equals(shaderInitial)

@@ -66,10 +66,20 @@ public final class HelperSettings {
         return load().containsKey(key);
     }
 
-    /** False when the file is there but could not be read: then a key that is missing says nothing. */
-    public static synchronized boolean readable() {
-        load();
-        return !unreadable;
+    /**
+     * True only when it is certain that this key is not set: neither in this game nor in the file as it is now. The file is
+     * read each time, so a change by another game counts also when it left the size and the time of the file the same.
+     */
+    public static synchronized boolean missing(String key) {
+        if (load().containsKey(key) || unreadable) return false;
+        Path file = file();
+        try {
+            return ResourcePackUpdate.absent(file)
+                    || !parse(Files.readString(file, StandardCharsets.ISO_8859_1)).containsKey(key);
+        } catch (IOException | IllegalArgumentException e) {
+            LOGGER.warn("Could not read {} again ({})", file, e.toString());
+            return false;
+        }
     }
 
     /** Sets a key and writes the file. When it cannot be written, the change counts until the game closes. */

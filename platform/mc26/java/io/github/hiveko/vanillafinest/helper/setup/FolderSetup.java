@@ -209,9 +209,12 @@ final class FolderSetup {
         }
     }
 
-    /** The player chose the folder that was set already: usually nothing to write, but it is a choice. */
-    static void keep(Row row, String value) {
-        if (row == Row.BLUEPRINTS) HomeFolders.chooseAxiom(value == null ? "" : value.trim());
+    /**
+     * The player chose the folder that was set already: usually nothing to write, but it is a choice. False when it is not
+     * certain that the setting is saved.
+     */
+    static boolean keep(Row row, String value) {
+        return row != Row.BLUEPRINTS || HomeFolders.chooseAxiom(value == null ? "" : value.trim());
     }
 
     private static void writeScreenshots(String text) throws IOException {

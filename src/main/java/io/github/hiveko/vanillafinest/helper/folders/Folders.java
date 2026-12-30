@@ -125,14 +125,13 @@ public final class Folders {
     /** axiom.json, or the modpack's default for it when the instance has none yet; null when unreadable. */
     private static JsonObject readAxiomConfig() {
         Path file = axiomConfig();
-        if (!Files.exists(file)) {
+        if (ResourcePackUpdate.absent(file)) {
             file = FabricLoader.getInstance().getConfigDir().resolve("modpack_defaults").resolve("config")
                     .resolve("axiom").resolve("axiom.json");
-            if (!Files.exists(file)) return new JsonObject();
+            if (ResourcePackUpdate.absent(file)) return new JsonObject();
         }
         try {
-            JsonElement json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
-            return json.isJsonObject() ? json.getAsJsonObject() : null;
+            return asObject(JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)));
         } catch (IOException | JsonParseException | IllegalStateException e) {
             LOGGER.warn("Axiom blueprints: {} is not readable ({}); left as it is", file, e.toString());
             return null;
@@ -217,7 +216,7 @@ public final class Folders {
     /** The text of the instance's own axiom.json; null only when it is certain that there is none. */
     private static String axiomText() throws IOException {
         Path file = axiomConfig();
-        return Files.notExists(file) ? null : Files.readString(file, StandardCharsets.UTF_8);
+        return ResourcePackUpdate.absent(file) ? null : Files.readString(file, StandardCharsets.UTF_8);
     }
 
     private static boolean axiomTextIs(String text) {
@@ -245,18 +244,12 @@ public final class Folders {
 
     /** Axiom's blueprint folder in axiom.json, "" for none; nothing when the file cannot be read or has something else there. */
     public static Optional<String> axiomSaved() {
-        try {
-            String text = axiomText();
-            JsonObject json = text == null ? readAxiomConfig() : asObject(JsonParser.parseString(text));
-            return switch (axiomSetting(json)) {
-                case EMPTY -> Optional.of("");
-                case FOLDER -> Optional.of(json.getAsJsonObject("blueprint").get("customPath").getAsString().trim());
-                case UNKNOWN -> Optional.empty();
-            };
-        } catch (IOException | JsonParseException | IllegalStateException e) {
-            LOGGER.warn("Axiom blueprints: {} is not readable ({})", axiomConfig(), e.toString());
-            return Optional.empty();
-        }
+        JsonObject json = readAxiomConfig();
+        return switch (axiomSetting(json)) {
+            case EMPTY -> Optional.of("");
+            case FOLDER -> Optional.of(json.getAsJsonObject("blueprint").get("customPath").getAsString().trim());
+            case UNKNOWN -> Optional.empty();
+        };
     }
 
     /** Axiom only uses a folder that is there. */

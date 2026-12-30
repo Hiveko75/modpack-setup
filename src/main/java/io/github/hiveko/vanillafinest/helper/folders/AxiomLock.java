@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.channels.OverlappingFileLockException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
@@ -37,7 +38,7 @@ public final class AxiomLock implements AutoCloseable {
         FileChannel channel = null;
         try {
             Files.createDirectories(file().getParent());
-            channel = FileChannel.open(file(), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+            channel = open(file());
             long start = System.nanoTime();
             while (!locked(channel)) {
                 if (System.nanoTime() - start >= waitMillis * 1_000_000) {
@@ -56,6 +57,14 @@ public final class AxiomLock implements AutoCloseable {
             close(channel);
             return new AxiomLock(null, true);
         }
+    }
+
+    /** Only an ordinary file is opened: a link is not followed, and a pipe could hold up the game. Nothing in it changes. */
+    private static FileChannel open(Path file) throws IOException {
+        if (!Files.notExists(file, LinkOption.NOFOLLOW_LINKS) && !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("not an ordinary file");
+        }
+        return FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
     }
 
     private static boolean locked(FileChannel channel) throws IOException {

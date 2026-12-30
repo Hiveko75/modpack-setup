@@ -191,11 +191,11 @@ More folders Modpack Setup sets:
 - Picking a folder on the setup screen and finishing it counts as done, also **Modpack** when that was selected already, and also when
   the Home folders module is switched on later. When the folder or the note about it in `config/modpack-setup.properties`
   cannot be saved, or `axiom.json` cannot be read to check it, the log says so, and the choice may not last after a restart.
-- When two games run from the same instance, Modpack Setup's own changes to this setting take turns (through the empty file
-  `config/modpack-setup/axiom.lock`). At the start, the module skips the step while the other game is busy with it and tries
-  again at the next start. A choice on the setup screen tries for about one second. After that, or where the system cannot
-  lock files, it is saved without the lock and can still be lost if the other game writes at that very moment. Axiom's own
-  settings screen does not take part in this.
+- When two games run from the same instance, Modpack Setup's own changes to this setting take turns, as long as the empty file
+  `config/modpack-setup/axiom.lock` can be locked. At the start, the module skips the step while the other game has the lock
+  and tries again at the next start. A choice on the setup screen tries for about one second to get it. After that, or when
+  the file cannot be locked at all, Modpack Setup tries to save without the lock. Changes by both games at the same moment
+  can then conflict, and one of them can be lost. Axiom's own settings screen does not use the lock.
 - The setup screen's Folders page sets these folders; Mod Menu's Configure button for Modpack Setup opens the same
   screen. Axiom's own settings screen shows and changes the same Axiom setting.
 - In the file, a Windows path can be written with `/` (`D:/Pictures/Minecraft`), with `\\` or with single backslashes, but

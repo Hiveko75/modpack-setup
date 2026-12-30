@@ -10,6 +10,7 @@ import java.nio.file.AccessDeniedException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
@@ -318,6 +319,18 @@ public final class ResourcePackUpdate {
     /** Through a file next to it, so that a write that fails half way leaves the old file whole. */
     public static void write(Path file, String text) throws IOException {
         write(file, text, () -> true);
+    }
+
+    /**
+     * True only when it is certain that there is no such file. A link that leads nowhere, or a folder above it that cannot be
+     * reached (on a drive that is not connected, for example), says nothing about the file.
+     */
+    public static boolean absent(Path file) {
+        Path path = file.toAbsolutePath();
+        if (!Files.notExists(path, LinkOption.NOFOLLOW_LINKS)) return false;
+        Path folder = path.getParent();
+        while (folder != null && Files.notExists(folder, LinkOption.NOFOLLOW_LINKS)) folder = folder.getParent();
+        return folder != null && Files.isDirectory(folder);
     }
 
     /**
