@@ -17,6 +17,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.hiveko.vanillafinest.helper.HelperSettings;
+import io.github.hiveko.vanillafinest.helper.JsonSettings;
 import io.github.hiveko.vanillafinest.helper.ModuleCheck;
 import io.github.hiveko.vanillafinest.helper.ResourcePackUpdate;
 import io.github.hiveko.vanillafinest.helper.homefolders.HomeFolders;
@@ -122,12 +123,16 @@ public final class Folders {
         return FabricLoader.getInstance().getConfigDir().resolve("axiom").resolve("axiom.json");
     }
 
+    private static Path axiomDefault() {
+        return FabricLoader.getInstance().getConfigDir().resolve("modpack_defaults").resolve("config")
+                .resolve("axiom").resolve("axiom.json");
+    }
+
     /** axiom.json, or the modpack's default for it when the instance has none yet; null when unreadable. */
     private static JsonObject readAxiomConfig() {
         Path file = axiomConfig();
         if (ResourcePackUpdate.absent(file)) {
-            file = FabricLoader.getInstance().getConfigDir().resolve("modpack_defaults").resolve("config")
-                    .resolve("axiom").resolve("axiom.json");
+            file = axiomDefault();
             if (ResourcePackUpdate.absent(file)) return new JsonObject();
         }
         try {
@@ -273,15 +278,21 @@ public final class Folders {
         return true;
     }
 
+    /**
+     * What the player chose. Other settings that something else saves in axiom.json meanwhile are kept ({@link JsonSettings}).
+     * Axiom's settings in memory only change once the file has the folder; when it could not be saved, the player can
+     * choose again.
+     */
     private static boolean setAxiomCustomPath(String text) {
         if (!text.isEmpty() && !createFolder(text)) return false;
-        JsonObject json = readAxiomConfig();
-        if (json == null || !putCustomPath(json, text)) return false;
         Path file = axiomConfig();
         try {
-            ResourcePackUpdate.write(file, GSON.toJson(json) + "\n");
-        } catch (IOException e) {
-            LOGGER.warn("Axiom blueprints: cannot write {} ({})", file, e.toString());
+            if (!JsonSettings.change(file, axiomDefault(), json -> putCustomPath(json, text))) {
+                LOGGER.warn("Axiom blueprints: \"blueprint\" in {} is not readable; left as it is", file);
+                return false;
+            }
+        } catch (IOException | JsonParseException e) {
+            LOGGER.warn("Axiom blueprints: the folder could not be saved in {} ({})", file, e.toString());
             return false;
         }
         setLiveCustomPath(text);

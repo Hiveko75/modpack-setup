@@ -85,14 +85,22 @@ public final class HelperSettings {
     /** Sets a key and writes the file. When it cannot be written, the change counts until the game closes. */
     public static synchronized void set(String key, String value) {
         String text = value == null ? "" : value;
-        if (!change(key, text)) load().setProperty(key, text);
+        if (!change(key, null, text)) load().setProperty(key, text);
     }
 
     /** Sets a key and writes the file; when it cannot be written, the key stays as it was and the answer is false. */
     public static synchronized boolean setIfSaved(String key, String value) {
-        if (change(key, value == null ? "" : value)) return true;
+        if (change(key, null, value == null ? "" : value)) return true;
         LOGGER.warn("{} is not changed: {} could not be read or written", key, file());
         return false;
+    }
+
+    /**
+     * Sets a key only while it still has the value {@code expected} ("" also stands for a key that is not there), and writes
+     * the file. False, with nothing changed, when it has another value by now or the file cannot be read or written.
+     */
+    public static synchronized boolean setIfStill(String key, String expected, String value) {
+        return change(key, expected, value);
     }
 
     private static Properties load() {
@@ -150,13 +158,15 @@ public final class HelperSettings {
      * Writes the file with this key changed. False, with nothing changed, when it could not be written or is left alone
      * because it could not be read. When the file is no longer the one that was read, it is read again and the key is
      * changed in that one, so an edit by hand or by a second game is not lost.
+     *
+     * @param expected the value the key must have for that, or null for any
      */
-    private static boolean change(String key, String value) {
+    private static boolean change(String key, String expected, String value) {
         Path file = file();
         for (int attempt = 0; attempt < 3; attempt++) {
             Properties now = new Properties();
             now.putAll(load());
-            if (unreadable) return false;
+            if (unreadable || expected != null && !expected.equals(now.getProperty(key, ""))) return false;
             now.setProperty(key, value);
             try {
                 StringWriter out = new StringWriter();

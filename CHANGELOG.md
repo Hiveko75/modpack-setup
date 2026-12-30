@@ -20,11 +20,17 @@
   - a file of yours with the same name as the shortcut to a folder is not replaced or removed;
   - a data pack moved out of a world no longer replaces a different one of the same name that was moved out earlier; and when a
     link makes both folders one and the same, the data pack stays where it is;
-  - a shortcut to a folder that you changed yourself is not removed when the folder changes again;
+  - a shortcut to a folder that you changed yourself is not removed when the folder changes again. A shortcut that could not be
+    finished is not taken for Modpack Setup's later. One made by an earlier version (before 30 December 2026) stays until you
+    delete it, also when it leads to the old folder. Only the name and content are compared, so an identical shortcut of your
+    own cannot be told apart;
   - an edit made to `config/modpack-setup.properties` while the game is running is not lost when the setup screen saves;
   - the settings of Modpack Setup, Screenshot Gallery, Litematica, Flashback Settings and Axiom are written to a new file
     first when Modpack Setup changes them, so a crash while saving normally leaves the old file whole;
-  - a settings file that is a link to a drive that is not connected is not replaced by an ordinary file.
+  - a settings file that is a link to a drive that is not connected is not replaced by an ordinary file;
+  - when Modpack Setup writes a folder into a settings file of Screenshot Gallery, Litematica, Flashback Settings or Axiom itself,
+    other settings saved in that file at the same time are kept, or the folder is not changed and the log says so. Only a save
+    in the very last moment before the file is replaced can still be lost. (Not tried in the game yet.)
 - **Damaged `__version.json` of Packed Packs:** when the file is missing or cannot be read, the resource packs stay as you set
   them. Only an update of the modpack applies the profile again. (30 Dec, not tried in the game yet.)
 - **Blueprint folder with the Home folders module:** when Axiom's folder cannot be set, it is tried again at the next start.

@@ -165,7 +165,8 @@ mods at the player's shared Minecraft folder, so all instances use the same fold
 - A folder the player already chose for one of these three mods is kept: a setting that names a folder which exists on this
   computer is not changed. An empty setting, or a folder that is not there, is replaced. (Axiom: see the next section.)
 - Only the settings files of installed mods are changed. A missing settings file is started from
-  the modpack's default for it (`config/modpack_defaults/config/`).
+  the modpack's default for it (`config/modpack_defaults/config/`). What happens when something else saves the same file at
+  that moment is described under [Settings files of other mods](#settings-files-of-other-mods).
 - With Screenshot Gallery's folder set, the game saves new screenshots there and the gallery shows
   that folder. Screenshot Gallery 1.x (Minecraft 1.21.1) has no such setting.
 
@@ -206,8 +207,14 @@ More folders Modpack Setup sets:
 - When `config/modpack-setup.properties` cannot be read or written, the two folders kept in it stay as they were, whatever
   is chosen on the setup screen. The log says so. Settings you change in the file while the game is running
   are kept when the setup screen saves; comments in the file are not.
-- The shortcut the setup screen leaves in the modpack's folder is only replaced or removed while it is exactly as
-  Modpack Setup made it. One you changed, or another file with its name, stays.
+- The shortcut the setup screen leaves in the modpack's folder is only removed while its content is exactly what Modpack
+  Setup wrote. One you changed, or another file with its name, stays, and no new shortcut is made while that name is taken. A
+  shortcut that could not be finished does not count as Modpack Setup's. Neither does one made by a version from before
+  30 December 2026 (1.0.0, 1.0.1 and the first 1.1.0), which noted only the file name: it stays until you delete it, also
+  when it leads to the old folder.
+- Modpack Setup knows its shortcut only by its name and content. If you delete it and make one with exactly the same name and
+  content yourself, it is taken for Modpack Setup's. A change made between the last look at the file and its removal, normally
+  a tiny fraction of a second, is not noticed.
 - Flashback reads the setting each time (a change counts at once); Axiom only at start-up.
 - Screenshots without Screenshot Gallery: new screenshots go to the new folder at once. With Essential (26.3),
   its Screenshot Manager picks up the folder when the game starts, so it shows the new folder after a restart (the
@@ -221,6 +228,26 @@ More folders Modpack Setup sets:
   not required), so if another mod ever loads Flashback's class too early, the hook is skipped with an
   error in the log instead of stopping the game. Axiom cannot be hooked at all: its mixin plugin loads
   Axiom's main class before other mods' mixins are prepared (that crashed an earlier test build at start-up).
+
+## Settings files of other mods
+
+Modpack Setup changes the folder settings of Screenshot Gallery, Litematica, Flashback Settings and Axiom. While the game is
+running, the first three normally save their own file when a folder is chosen on the setup screen, in their own way. The rest of
+this section is about the files Modpack Setup writes itself: in the Home folders module, always for Axiom, and for the others
+when they cannot be reached in the game.
+
+- The file is read, the folder is changed in it, and it is replaced only if it still has the text that was read. If something
+  else saved it meanwhile, or a file appeared where there was none, it is read again and only the folder is changed in the new
+  content. After three tries, or when the file is suddenly gone, Modpack Setup gives up and leaves it as it is.
+- A file that cannot be read, is no valid JSON, or is a link that leads nowhere is left as it is. The same goes when there is
+  no file yet and the modpack's default for it cannot be read. A link to a file that is there stays a link.
+- When a folder could not be saved, the log says so. On the setup screen you can choose it again. The Home folders module tries
+  again at the next start, except when a file of the three mods in its table is no valid JSON: then that mod is skipped for good.
+- **What this cannot prevent:** the last look at the file and its replacement are two steps. Something that saves the file
+  between them, normally within a tiny fraction of a second, is overwritten. Another program or mod that read the file earlier
+  can also write its old content over the new folder later.
+- The new content goes into a file next to the old one first and then takes its place in one step. On a drive that cannot do
+  this in one step, it is replaced the ordinary way, and a crash or power cut at that moment can damage or lose the file.
 
 ## Files
 

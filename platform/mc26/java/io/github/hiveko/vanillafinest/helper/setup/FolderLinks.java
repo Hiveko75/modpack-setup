@@ -1,7 +1,8 @@
 package io.github.hiveko.vanillafinest.helper.setup;
 
 import java.io.IOException;
-import java.io.OutputStream;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -22,10 +23,14 @@ import org.slf4j.LoggerFactory;
  *
  * <p>The shortcut is an ordinary file that opens the folder (Windows: .url, macOS: .webloc, Linux: .desktop),
  * not a folder link: removing the modpack then deletes only the shortcut and never anything in the folder it
- * points to. The file the helper made is remembered in its settings with the folder it leads to, so it is replaced or
- * removed when the folder changes again (also back to the modpack's own folder). A file of the player's with the same name is
- * never replaced or removed, nor is a shortcut the player changed: only the remembered file, with exactly the content the
- * helper gave it, counts as the helper's.
+ * points to. The file the helper made is remembered in its settings with the folder it leads to, so it is removed when the
+ * folder changes again (also back to the modpack's own folder). A file of the player's with the same name is never
+ * replaced, and only a file with exactly the content the helper gave it is removed. A file the player made with the very
+ * same name and content in place of the helper's cannot be told from it.
+ *
+ * <p>In the settings, {@code name|address} stands for a shortcut that was made here. While one is being made or removed it is
+ * {@code |name|address}: whatever goes wrong then, no file is taken for the helper's because of it. Neither does a name alone
+ * count, as versions before 30 December 2026 kept it: it does not say what was in the file, so such a shortcut stays.
  */
 final class FolderLinks {
     private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
@@ -34,27 +39,14 @@ final class FolderLinks {
 
     private FolderLinks() {}
 
-    /** After {@code row} was changed from {@code before} to {@code value} ("" = the modpack's own folder). */
-    static void update(FolderSetup.Row row, String before, String value) {
+    /** After {@code row} was changed to {@code value} ("" = the modpack's own folder). */
+    static void update(FolderSetup.Row row, String value) {
         String key = "setup.folders.link." + row.name().toLowerCase(Locale.ROOT);
         Path own = FolderSetup.effective(row, "");
         String tracked = HelperSettings.get(key, "");
-        if (!tracked.isEmpty()) {
-            try {
-                removeOld(own, tracked, before);
-            } catch (InvalidPathException e) {
-                // not a file name on this system: nothing of the helper's to remove
-            } catch (IOException | SecurityException e) {
-                // it stays the helper's: removed the next time, and no second one is made until then
-                LOGGER.warn("Setup screen: cannot remove the old shortcut in {} ({})", own, e.toString());
-                return;
-            }
-        }
+        if (!tracked.isEmpty() && !release(key, own, tracked)) return;
         String address = address(value);
-        if (address == null || FolderSetup.same(own, Paths.get(value.trim()))) {
-            if (!tracked.isEmpty()) HelperSettings.setIfSaved(key, "");
-            return;
-        }
+        if (address == null || FolderSetup.same(own, Paths.get(value.trim()))) return;
         String name = safe(SetupTexts.format("folders.link.name", SetupTexts.format("folders.row." + row.textKey)));
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         String file = name + (os.contains("win") ? ".url" : os.contains("mac") ? ".webloc" : ".desktop");
@@ -63,31 +55,59 @@ final class FolderLinks {
             Path link = own.resolve(file);
             if (Files.exists(link, LinkOption.NOFOLLOW_LINKS)) {
                 LOGGER.info("Setup screen: no shortcut in {}, another file is called {}", own, file);
-                if (!tracked.isEmpty()) HelperSettings.setIfSaved(key, "");
                 return;
             }
-            // remembered first: a shortcut the helper does not know as its own would stay behind for good
-            if (!HelperSettings.setIfSaved(key, file + SEPARATOR + address)) return;
-            create(link, body(file, address));
+            make(key, link, file + SEPARATOR + address, body(file, address));
             LOGGER.info("Setup screen: shortcut {} in {} points to {}", file, own, value.trim());
         } catch (IOException | InvalidPathException | SecurityException e) {
             LOGGER.warn("Setup screen: cannot write the shortcut {} in {} ({})", file, own, e.toString());
         }
     }
 
-    /** Deletes the remembered shortcut if it is still the helper's; anything else with its name is left alone. */
-    private static void removeOld(Path own, String tracked, String before) throws IOException {
-        int end = tracked.indexOf(SEPARATOR);
-        String file = end < 0 ? tracked : tracked.substring(0, end);
-        // 1.1.0 remembered only the name: such a shortcut leads to the folder that was set until now
-        String address = end < 0 ? address(before) : tracked.substring(end + 1);
-        if (address == null || file.isEmpty() || file.contains("/") || file.contains("\\")) return;
-        Path link = own.resolve(file);
-        boolean ours = reads(link, body(file, address));
-        if (!ours && end < 0) { // a folder's address ends with a slash only while the folder is there
-            ours = reads(link, body(file, address.endsWith("/") ? address.substring(0, address.length() - 1) : address + "/"));
+    /** Makes the shortcut. It counts as the helper's only once it is whole and the settings say so. */
+    private static void make(String key, Path link, String record, byte[] body) throws IOException {
+        String pending = SEPARATOR + record;
+        // remembered first: when the settings cannot be saved, no shortcut is made that nobody knows of
+        if (!HelperSettings.setIfStill(key, "", pending)) throw new IOException("it could not be noted in the settings");
+        try {
+            create(link, body);
+        } catch (IOException | SecurityException e) {
+            HelperSettings.setIfStill(key, pending, ""); // when this fails too, a pending one still claims no file
+            throw e;
         }
-        if (ours) Files.delete(link);
+        if (!HelperSettings.setIfStill(key, pending, record)) {
+            LOGGER.warn("Setup screen: the shortcut {} could not be noted in the settings; it will not be removed by itself", link);
+        }
+    }
+
+    /**
+     * Removes the remembered shortcut if it is still as the helper made it, and forgets it; anything else is left alone.
+     * False when that did not work, or another game changed the note: then no new shortcut is made.
+     */
+    private static boolean release(String key, Path own, String tracked) {
+        int end = tracked.indexOf(SEPARATOR);
+        if (end <= 0) return HelperSettings.setIfStill(key, tracked, ""); // a name alone, or never finished
+        String file = tracked.substring(0, end);
+        String pending = SEPARATOR + tracked;
+        // first the note, then the file: the other way round it could outlive the file and claim a later one
+        if (!HelperSettings.setIfStill(key, tracked, pending)) {
+            LOGGER.warn("Setup screen: the old shortcut in {} stays, the settings could not be changed", own);
+            return false;
+        }
+        try {
+            if (!file.contains("/") && !file.contains("\\")) {
+                Path link = own.resolve(file);
+                if (reads(link, body(file, tracked.substring(end + 1)))) Files.delete(link);
+            }
+        } catch (InvalidPathException e) {
+            // not a file name on this system: nothing of the helper's to remove
+        } catch (IOException | SecurityException e) {
+            // it stays the helper's: removed the next time, and no second one is made until then
+            HelperSettings.setIfStill(key, pending, tracked);
+            LOGGER.warn("Setup screen: cannot remove the old shortcut in {} ({})", own, e.toString());
+            return false;
+        }
+        return HelperSettings.setIfStill(key, pending, "");
     }
 
     /** The folder as an address (file:///…); null for the modpack's own folder and for a text that is no path. */
@@ -100,13 +120,21 @@ final class FolderLinks {
         }
     }
 
-    /** Writes a new file; one that came in the meantime is not replaced, and half a file is not left behind. */
+    /**
+     * Writes a new file; one that came in the meantime is not replaced. Half a file is not left behind, unless something
+     * else has changed it since.
+     */
     private static void create(Path link, byte[] body) throws IOException {
-        OutputStream out = Files.newOutputStream(link, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+        ByteBuffer bytes = ByteBuffer.wrap(body);
+        FileChannel out = FileChannel.open(link, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
         try (out) {
-            out.write(body);
+            while (bytes.hasRemaining()) out.write(bytes);
         } catch (IOException e) {
-            Files.deleteIfExists(link);
+            try {
+                if (reads(link, Arrays.copyOf(body, bytes.position()))) Files.delete(link);
+            } catch (IOException | SecurityException again) {
+                e.addSuppressed(again);
+            }
             throw e;
         }
     }

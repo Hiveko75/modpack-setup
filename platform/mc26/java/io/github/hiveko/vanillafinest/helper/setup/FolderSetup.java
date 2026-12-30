@@ -11,13 +11,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
-import io.github.hiveko.vanillafinest.helper.ResourcePackUpdate;
+import io.github.hiveko.vanillafinest.helper.JsonSettings;
 import io.github.hiveko.vanillafinest.helper.folders.Folders;
 import io.github.hiveko.vanillafinest.helper.homefolders.HomeFolders;
 import io.github.hiveko.vanillafinest.helper.homefolders.RealHome;
@@ -41,7 +39,6 @@ import org.slf4j.LoggerFactory;
  */
 final class FolderSetup {
     private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     enum Row {
         SCREENSHOTS("screenshots", "screenshots"),
@@ -180,11 +177,11 @@ final class FolderSetup {
     /**
      * Writes one folder setting ("" = the mod's own folder). The folder is created first. A setting that could not be
      * saved stays as it was: no shortcut is made for it, and the log says so. When a mod's settings file
-     * has to be changed directly and cannot be read, it is left as it is: it may hold all of that mod's settings.
+     * has to be changed directly and cannot be read, it is left as it is: it may hold all of that mod's settings. What
+     * something else saves in it meanwhile is kept ({@link JsonSettings}).
      */
     static void write(Row row, String value) {
         String text = value == null ? "" : value.trim();
-        String before = read(row);
         if (!text.isEmpty()) {
             try {
                 Files.createDirectories(Paths.get(text));
@@ -203,7 +200,7 @@ final class FolderSetup {
                 }
             }
             LOGGER.info("Setup screen: {} folder is {}", row, text.isEmpty() ? "the mod's own folder in this instance" : text);
-            FolderLinks.update(row, before, text);
+            FolderLinks.update(row, text);
         } catch (IOException | RuntimeException | LinkageError e) {
             LOGGER.warn("Setup screen: cannot change the {} folder ({})", row, e.toString());
         }
@@ -232,10 +229,7 @@ final class FolderSetup {
                 // fall back to the file
             }
         }
-        Path file = config().resolve("screenshotgallery.json");
-        JsonObject json = readForChange(file);
-        json.addProperty("customScreenshotDir", text);
-        writeJson(file, json);
+        change("screenshotgallery.json", json -> json.addProperty("customScreenshotDir", text));
     }
 
     private static void writeSchematics(String text) throws IOException {
@@ -247,15 +241,16 @@ final class FolderSetup {
             dir.getClass().getMethod("setValueFromString", String.class).invoke(dir, text);
             Class.forName("fi.dy.masa.litematica.config.Configs").getMethod("saveToFile").invoke(null);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
-            Path file = config().resolve("litematica.json");
-            JsonObject json = readForChange(file);
-            JsonElement part = json.get("Generic");
-            if (part != null && !part.isJsonObject()) throw new IOException("\"Generic\" in " + file + " is not readable; left as it is");
-            JsonObject g = part == null ? new JsonObject() : part.getAsJsonObject();
-            g.addProperty("customSchematicBaseDirectoryEnabled", !text.isEmpty());
-            g.addProperty("customSchematicBaseDirectory", text);
-            json.add("Generic", g);
-            writeJson(file, json);
+            change("litematica.json", json -> {
+                JsonElement part = json.get("Generic");
+                if (part != null && !part.isJsonObject()) {
+                    throw new JsonParseException("\"Generic\" in litematica.json is not readable; left as it is");
+                }
+                JsonObject g = part == null ? new JsonObject() : part.getAsJsonObject();
+                g.addProperty("customSchematicBaseDirectoryEnabled", !text.isEmpty());
+                g.addProperty("customSchematicBaseDirectory", text);
+                json.add("Generic", g);
+            });
         }
     }
 
@@ -271,10 +266,7 @@ final class FolderSetup {
             Object instance = fs.getMethod("getInstance").invoke(null);
             fs.getMethod("saveConfig").invoke(instance);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
-            Path file = config().resolve("flashbacksettings.json");
-            JsonObject json = readForChange(file);
-            json.addProperty("replayFolder", text);
-            writeJson(file, json);
+            change("flashbacksettings.json", json -> json.addProperty("replayFolder", text));
         }
     }
 
@@ -399,7 +391,7 @@ final class FolderSetup {
 
     private static JsonObject readJson(Path file) {
         if (!Files.isRegularFile(file)) {
-            Path def = config().resolve("modpack_defaults").resolve("config").resolve(file.getFileName());
+            Path def = modpackDefault(file.getFileName().toString());
             if (!Files.isRegularFile(def)) return null;
             file = def;
         }
@@ -411,15 +403,15 @@ final class FolderSetup {
         }
     }
 
-    /** The settings file (or the modpack's default for it, or an empty one when there is none) to change and write back. */
-    private static JsonObject readForChange(Path file) throws IOException {
-        JsonObject json = readJson(file);
-        if (json != null) return json;
-        if (Files.exists(file)) throw new IOException(file + " is not readable; left as it is");
-        return new JsonObject();
+    private static Path modpackDefault(String name) {
+        return config().resolve("modpack_defaults").resolve("config").resolve(name);
     }
 
-    private static void writeJson(Path file, JsonObject json) throws IOException {
-        ResourcePackUpdate.write(file, GSON.toJson(json) + "\n");
+    /** Changes a mod's settings file directly. */
+    private static void change(String name, Consumer<JsonObject> edit) throws IOException {
+        JsonSettings.change(config().resolve(name), modpackDefault(name), json -> {
+            edit.accept(json);
+            return true;
+        });
     }
 }

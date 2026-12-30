@@ -9,16 +9,14 @@ import java.nio.file.Paths;
 import java.util.Locale;
 import java.util.Optional;
 
-import com.google.gson.Gson;
 import io.github.hiveko.vanillafinest.helper.HelperSettings;
+import io.github.hiveko.vanillafinest.helper.JsonSettings;
 import io.github.hiveko.vanillafinest.helper.ResourcePackUpdate;
 import io.github.hiveko.vanillafinest.helper.folders.AxiomLock;
 import io.github.hiveko.vanillafinest.helper.folders.Folders;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
@@ -63,7 +61,6 @@ public class HomeFolders implements PreLaunchEntrypoint {
     private static final String AXIOM_DONE_KEY = "homefolders.axiom.config.done";
     /** How long a choice waits for another game that is setting the folder right now. */
     private static final long AXIOM_WAIT_MILLIS = 1000;
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     @Override
     public void onPreLaunch() {
@@ -209,12 +206,13 @@ public class HomeFolders implements PreLaunchEntrypoint {
     private static boolean screenshotGallery(FabricLoader loader, Path config, Path folder) throws IOException {
         Optional<ModContainer> mod = loader.getModContainer("screenshotgallery");
         if (mod.isEmpty() || majorVersion(mod.get()) < 2) return false;
-        Path file = config.resolve("screenshotgallery.json");
-        JsonObject json = read(config, file);
-        if (json == null || chosen(json.get("customScreenshotDir"))) return false;
-        Files.createDirectories(folder);
-        json.addProperty("customScreenshotDir", folder.toString());
-        write(file, json);
+        boolean set = change(config, "screenshotgallery.json", json -> {
+            if (chosen(json.get("customScreenshotDir"))) return false;
+            Files.createDirectories(folder);
+            json.addProperty("customScreenshotDir", folder.toString());
+            return true;
+        });
+        if (!set) return false;
         LOGGER.info("Home folders module: Screenshot Gallery's screenshot folder is {}", folder);
         return true;
     }
@@ -222,20 +220,20 @@ public class HomeFolders implements PreLaunchEntrypoint {
     /** Litematica: "customSchematicBaseDirectory" and its on/off switch, in the "Generic" part of litematica.json. */
     private static boolean litematica(FabricLoader loader, Path config, Path folder) throws IOException {
         if (!loader.isModLoaded("litematica")) return false;
-        Path file = config.resolve("litematica.json");
-        JsonObject json = read(config, file);
-        if (json == null) return false;
-        JsonElement part = json.get("Generic");
-        if (part != null && !part.isJsonObject()) return false;
-        JsonObject generic = part == null ? new JsonObject() : part.getAsJsonObject();
-        JsonElement enabled = generic.get("customSchematicBaseDirectoryEnabled");
-        boolean on = enabled != null && enabled.isJsonPrimitive() && enabled.getAsJsonPrimitive().isBoolean() && enabled.getAsBoolean();
-        if (on && chosen(generic.get("customSchematicBaseDirectory"))) return false;
-        Files.createDirectories(folder);
-        generic.addProperty("customSchematicBaseDirectoryEnabled", true);
-        generic.addProperty("customSchematicBaseDirectory", folder.toString());
-        if (part == null) json.add("Generic", generic);
-        write(file, json);
+        boolean set = change(config, "litematica.json", json -> {
+            JsonElement part = json.get("Generic");
+            if (part != null && !part.isJsonObject()) return false;
+            JsonObject generic = part == null ? new JsonObject() : part.getAsJsonObject();
+            JsonElement enabled = generic.get("customSchematicBaseDirectoryEnabled");
+            boolean on = enabled != null && enabled.isJsonPrimitive() && enabled.getAsJsonPrimitive().isBoolean() && enabled.getAsBoolean();
+            if (on && chosen(generic.get("customSchematicBaseDirectory"))) return false;
+            Files.createDirectories(folder);
+            generic.addProperty("customSchematicBaseDirectoryEnabled", true);
+            generic.addProperty("customSchematicBaseDirectory", folder.toString());
+            if (part == null) json.add("Generic", generic);
+            return true;
+        });
+        if (!set) return false;
         LOGGER.info("Home folders module: Litematica's schematic folder is {}", folder);
         return true;
     }
@@ -243,12 +241,13 @@ public class HomeFolders implements PreLaunchEntrypoint {
     /** Flashback Settings: "replayFolder" in flashbacksettings.json. */
     private static boolean flashbackSettings(FabricLoader loader, Path config, Path folder) throws IOException {
         if (!loader.isModLoaded("flashback-settings")) return false;
-        Path file = config.resolve("flashbacksettings.json");
-        JsonObject json = read(config, file);
-        if (json == null || chosen(json.get("replayFolder"))) return false;
-        Files.createDirectories(folder);
-        json.addProperty("replayFolder", folder.toString());
-        write(file, json);
+        boolean set = change(config, "flashbacksettings.json", json -> {
+            if (chosen(json.get("replayFolder"))) return false;
+            Files.createDirectories(folder);
+            json.addProperty("replayFolder", folder.toString());
+            return true;
+        });
+        if (!set) return false;
         LOGGER.info("Home folders module: Flashback's replay folder is {}", folder);
         return true;
     }
@@ -269,27 +268,17 @@ public class HomeFolders implements PreLaunchEntrypoint {
     }
 
     /**
-     * The settings file as JSON. If the file does not exist yet, the modpack's default for it
-     * (config/modpack_defaults/config/...) is used as the start, or an empty object. Null when the file
-     * exists but cannot be read as a JSON object: it is left alone.
+     * Changes a mod's settings file; see {@link JsonSettings}. When something else saves it meanwhile, the change is decided
+     * again on the new content, so a folder the player just chose is kept. False when nothing is to be changed, or when the
+     * file is there but is no JSON object: it is left alone.
      */
-    private static JsonObject read(Path config, Path file) throws IOException {
-        Path source = file;
-        if (!Files.exists(source)) {
-            source = config.resolve("modpack_defaults").resolve("config").resolve(file.getFileName());
-            if (!Files.exists(source)) return new JsonObject();
-        }
+    private static boolean change(Path config, String name, JsonSettings.Edit edit) throws IOException {
         try {
-            JsonElement json = JsonParser.parseString(Files.readString(source, StandardCharsets.UTF_8));
-            return json.isJsonObject() ? json.getAsJsonObject() : null;
-        } catch (JsonParseException | IllegalStateException e) {
-            LOGGER.warn("Home folders module: {} is not readable as JSON; left as it is", source);
-            return null;
+            return JsonSettings.change(config.resolve(name), config.resolve("modpack_defaults").resolve("config").resolve(name), edit);
+        } catch (JsonParseException e) {
+            LOGGER.warn("Home folders module: {}", e.getMessage());
+            return false;
         }
-    }
-
-    private static void write(Path file, JsonObject json) throws IOException {
-        ResourcePackUpdate.write(file, GSON.toJson(json) + "\n");
     }
 
     private static int majorVersion(ModContainer mod) {
