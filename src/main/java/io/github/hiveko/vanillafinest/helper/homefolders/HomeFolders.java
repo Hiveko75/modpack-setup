@@ -12,6 +12,7 @@ import java.util.Optional;
 import com.google.gson.Gson;
 import io.github.hiveko.vanillafinest.helper.HelperSettings;
 import io.github.hiveko.vanillafinest.helper.ResourcePackUpdate;
+import io.github.hiveko.vanillafinest.helper.folders.AxiomLock;
 import io.github.hiveko.vanillafinest.helper.folders.Folders;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -60,6 +61,8 @@ public class HomeFolders implements PreLaunchEntrypoint {
     public static final String ENABLED_KEY = "homefolders.enabled";
     /** There once Axiom's blueprint folder was set here, or chosen by the player. */
     private static final String AXIOM_DONE_KEY = "homefolders.axiom.config.done";
+    /** How long a choice waits for another game that is setting the folder right now. */
+    private static final long AXIOM_WAIT_MILLIS = 1000;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     @Override
@@ -140,21 +143,36 @@ public class HomeFolders implements PreLaunchEntrypoint {
         if (HelperSettings.has(AXIOM_DONE_KEY)) return;
         String earlier = HelperSettings.get(Folders.AXIOM.key, "").trim();
         String target = !earlier.isEmpty() ? earlier : Folders.AXIOM.shared().toString();
-        Folders.Seeded result = Folders.seedAxiom(target);
-        if (result == Folders.Seeded.PENDING) {
-            LOGGER.warn("Home folders module: {} folder not set, tried again at the next start", Folders.AXIOM.title);
-            return;
+        try (AxiomLock lock = AxiomLock.take(0)) {
+            Folders.Seeded result = lock.busy() ? Folders.Seeded.PENDING : Folders.seedAxiom(target, HomeFolders::axiomOpen);
+            if (result == Folders.Seeded.PENDING) {
+                if (HelperSettings.has(AXIOM_DONE_KEY)) return; // done or chosen in another game meanwhile
+                LOGGER.warn("Home folders module: {} folder not set, tried again at the next start", Folders.AXIOM.title);
+                return;
+            }
+            if (result == Folders.Seeded.SET) LOGGER.info("Home folders module: {} folder is {}", Folders.AXIOM.title, target);
+            HelperSettings.set(AXIOM_DONE_KEY, "true");
         }
-        if (result == Folders.Seeded.SET) LOGGER.info("Home folders module: {} folder is {}", Folders.AXIOM.title, target);
-        HelperSettings.set(AXIOM_DONE_KEY, "true");
+    }
+
+    /** Read from the file each time it has changed, so a choice saved by another game counts at once. */
+    private static boolean axiomOpen() {
+        return HelperSettings.readable() && !HelperSettings.has(AXIOM_DONE_KEY);
     }
 
     /**
-     * The player chose Axiom's folder on the setup screen, the instance's own one or another: this module leaves it alone
-     * from then on, also when it is switched on later.
+     * The player chose Axiom's folder on the setup screen, the instance's own one ("") or another: this module leaves it
+     * alone from then on, also when it is switched on later. The file is looked at too, not only this game's setting:
+     * another game may have filled it since. False when the folder could not be saved (the log says why).
      */
-    public static void axiomChosen() {
-        if (!HelperSettings.has(AXIOM_DONE_KEY)) HelperSettings.set(AXIOM_DONE_KEY, "true");
+    public static boolean chooseAxiom(String folder) {
+        try (AxiomLock lock = AxiomLock.take(AXIOM_WAIT_MILLIS)) {
+            if (lock.busy()) LOGGER.warn("{}: another game is still setting the folder; the choice is saved without waiting", Folders.AXIOM.title);
+            boolean there = Folders.current(Folders.AXIOM).equals(folder) && Folders.value(Folders.AXIOM).equals(folder);
+            if (!there && !Folders.set(Folders.AXIOM, folder)) return false;
+            if (!HelperSettings.has(AXIOM_DONE_KEY)) HelperSettings.set(AXIOM_DONE_KEY, "true");
+            return true;
+        }
     }
 
     /** The launcher's Minecraft folder, as One World Folder detects it, under the real home folder; null on an unknown system. */

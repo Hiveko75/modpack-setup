@@ -985,7 +985,7 @@ public class SetupScreen extends Screen {
         if (edgesOn != null && edgesOn != edgesInitial) Integrations.Edges.set(edgesOn);
         for (Row row : rows) {
             if (!Objects.equals(folders.get(row), foldersInitial.get(row))) FolderSetup.write(row, folders.get(row));
-            else if (foldersPicked.contains(row)) FolderSetup.keep(row);
+            else if (foldersPicked.contains(row)) FolderSetup.keep(row, folders.get(row));
         }
         SetupModule.updatePointers();
         boolean shaderChanged = shader != null && !shader.equals(shaderInitial)

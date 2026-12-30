@@ -199,8 +199,7 @@ final class FolderSetup {
                 case SCHEMATICS -> writeSchematics(text);
                 case REPLAYS -> writeReplays(text);
                 case BLUEPRINTS -> {
-                    if (!Folders.set(Folders.AXIOM, text)) return; // the log says why
-                    HomeFolders.axiomChosen();
+                    if (!HomeFolders.chooseAxiom(text)) return; // the log says why
                 }
             }
             LOGGER.info("Setup screen: {} folder is {}", row, text.isEmpty() ? "the mod's own folder in this instance" : text);
@@ -210,9 +209,9 @@ final class FolderSetup {
         }
     }
 
-    /** The player chose the folder that was set already: nothing to write, but it is a choice. */
-    static void keep(Row row) {
-        if (row == Row.BLUEPRINTS) HomeFolders.axiomChosen();
+    /** The player chose the folder that was set already: usually nothing to write, but it is a choice. */
+    static void keep(Row row, String value) {
+        if (row == Row.BLUEPRINTS) HomeFolders.chooseAxiom(value == null ? "" : value.trim());
     }
 
     private static void writeScreenshots(String text) throws IOException {

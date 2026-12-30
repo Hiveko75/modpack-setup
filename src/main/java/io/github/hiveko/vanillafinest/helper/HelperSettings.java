@@ -66,6 +66,12 @@ public final class HelperSettings {
         return load().containsKey(key);
     }
 
+    /** False when the file is there but could not be read: then a key that is missing says nothing. */
+    public static synchronized boolean readable() {
+        load();
+        return !unreadable;
+    }
+
     /** Sets a key and writes the file. When it cannot be written, the change counts until the game closes. */
     public static synchronized void set(String key, String value) {
         String text = value == null ? "" : value;

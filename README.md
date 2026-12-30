@@ -184,10 +184,16 @@ More folders Modpack Setup sets:
   other value is the folder to use (a full path).
 - When switched on, the Home folders module sets both to the shared Minecraft folder once (see
   above). By default both stay empty (the instance's own folders).
-- For Axiom, a folder already set in Axiom's settings is kept, also while its drive is not connected. When Axiom's folder
-  cannot be set or `axiom.json` cannot be read, it is tried again at the next start. A choice you finish on the setup screen
-  is kept, also the instance's own folder (**Modpack**), and also when the Home folders module is switched on later. Emptying the
-  setting in Axiom's own screen does not count as a choice: until the module has set the folder once, it fills an empty one.
+- Axiom's folder is set once per instance. A folder already set in Axiom's settings is kept, also while its drive is not
+  connected, and that counts as done too. From then on the module leaves the setting alone, also when you empty it in Axiom.
+- When Axiom's folder cannot be set or `axiom.json` cannot be read, it is tried again at the next start. Until it is done, an
+  empty setting in Axiom's own screen does not count as a choice and can still be filled.
+- Picking a folder on the setup screen and finishing it counts as done, also **Modpack** when that was selected already, and also when
+  the Home folders module is switched on later. When the folder or the note about it in `config/modpack-setup.properties`
+  cannot be saved, the log says so, and the choice may not last after a restart.
+- Two games started from the same instance take turns with this setting (through the empty file `config/modpack-setup/axiom.lock`).
+  A choice waits one second at most. After that, or where the system cannot lock files, it is saved without waiting and can
+  still be lost if the other game writes at that very moment.
 - The setup screen's Folders page sets these folders; Mod Menu's Configure button for Modpack Setup opens the same
   screen. Axiom's own settings screen shows and changes the same Axiom setting.
 - In the file, a Windows path can be written with `/` (`D:/Pictures/Minecraft`), with `\\` or with single backslashes, but

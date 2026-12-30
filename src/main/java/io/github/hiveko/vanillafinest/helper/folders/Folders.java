@@ -7,6 +7,7 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -167,7 +168,10 @@ public final class Folders {
         SET,
         /** The setting is the player's choice and stays. */
         KEPT,
-        /** Nothing changed: the file could not be read, has something unexpected in it, or could not be written. */
+        /**
+         * Nothing changed: the file could not be read, has something unexpected in it, or could not be written; or the step
+         * is not open any more.
+         */
         PENDING
     }
 
@@ -179,11 +183,14 @@ public final class Folders {
      * player chooses. A file that cannot be read, or with another kind of value in that place, does not count as not
      * set. The file is replaced only while it still has the text this was decided on; when it has changed, it is looked
      * at again.
+     *
+     * @param open whether the step is still to be done; asked before each try and once more right before the file is replaced
      */
-    public static Seeded seedAxiom(String folder) {
+    public static Seeded seedAxiom(String folder, BooleanSupplier open) {
         Path file = axiomConfig();
         try {
             for (int attempt = 0; attempt < 3; attempt++) {
+                if (!open.getAsBoolean()) return Seeded.PENDING;
                 String text = axiomText();
                 JsonObject json = text == null ? readAxiomConfig() : asObject(JsonParser.parseString(text));
                 AxiomSetting now = axiomSetting(json);
@@ -194,7 +201,7 @@ public final class Folders {
                 if (now == AxiomSetting.FOLDER) return Seeded.KEPT;
                 if (!createFolder(folder)) return Seeded.PENDING;
                 putCustomPath(json, folder);
-                if (ResourcePackUpdate.write(file, GSON.toJson(json) + "\n", () -> axiomTextIs(text))) {
+                if (ResourcePackUpdate.write(file, GSON.toJson(json) + "\n", () -> axiomTextIs(text) && open.getAsBoolean())) {
                     setLiveCustomPath(folder);
                     return Seeded.SET;
                 }
