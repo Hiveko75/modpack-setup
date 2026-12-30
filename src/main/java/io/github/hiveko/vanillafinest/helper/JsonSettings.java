@@ -15,7 +15,9 @@ import com.google.gson.JsonParser;
 
 /** Changes a setting in the JSON file of another mod, and keeps what something else saves in it at the same time. */
 public final class JsonSettings {
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    /** Settings without a value ({@code null}) are written too; Gson leaves them out otherwise. */
+    private static final Gson GSON =
+            new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().serializeNulls().create();
     private static final int TRIES = 3;
 
     /** The change itself. It is made again on the new content when the file changed meanwhile. */

@@ -206,7 +206,8 @@ More folders Modpack Setup sets:
   0-9, a-f or A-F, like `uA1b2team`.
 - When `config/modpack-setup.properties` cannot be read or written, the two folders kept in it stay as they were, whatever
   is chosen on the setup screen. The log says so. Settings you change in the file while the game is running
-  are kept when the setup screen saves; comments in the file are not.
+  are normally kept when the setup screen saves; comments in the file are not. When the same setting is changed in both
+  places, the setup screen's choice counts. A change saved in the last moment before the file is replaced can be lost.
 - The shortcut the setup screen leaves in the modpack's folder is only removed while its content is exactly what Modpack
   Setup wrote. One you changed, or another file with its name, stays, and no new shortcut is made while that name is taken. A
   shortcut that could not be finished does not count as Modpack Setup's. Neither does one made by a version from before
@@ -214,7 +215,8 @@ More folders Modpack Setup sets:
   when it leads to the old folder.
 - Modpack Setup knows its shortcut only by its name and content. If you delete it and make one with exactly the same name and
   content yourself, it is taken for Modpack Setup's. A change made between the last look at the file and its removal, normally
-  a tiny fraction of a second, is not noticed.
+  a tiny fraction of a second, is not noticed. When the old shortcut cannot be read or removed, it stays noted as Modpack
+  Setup's and is looked at again the next time the folder changes.
 - Flashback reads the setting each time (a change counts at once); Axiom only at start-up.
 - Screenshots without Screenshot Gallery: new screenshots go to the new folder at once. With Essential (26.3),
   its Screenshot Manager picks up the folder when the game starts, so it shows the new folder after a restart (the
@@ -245,7 +247,8 @@ when they cannot be reached in the game.
   again at the next start, except when a file of the three mods in its table is no valid JSON: then that mod is skipped for good.
 - **What this cannot prevent:** the last look at the file and its replacement are two steps. Something that saves the file
   between them, normally within a tiny fraction of a second, is overwritten. Another program or mod that read the file earlier
-  can also write its old content over the new folder later.
+  can also write its old content over the new folder later. And when the settings file is a link that is pointed at another
+  file during the save, the new content can end up in the file it led to before.
 - The new content goes into a file next to the old one first and then takes its place in one step. On a drive that cannot do
   this in one step, it is replaced the ordinary way, and a crash or power cut at that moment can damage or lose the file.
 

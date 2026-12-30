@@ -30,7 +30,9 @@ final class OneWorldFolderPath {
     private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Setup");
     static final String KEY = "external_saves_directory";
     static final String AUTOMATIC = "--auto-detect";
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    /** Settings without a value ({@code null}) are written too; Gson leaves them out otherwise. */
+    private static final Gson GSON =
+            new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().serializeNulls().create();
 
     private OneWorldFolderPath() {}
 

@@ -86,7 +86,9 @@ public final class Folders {
     public static final Folder FLASHBACK = Folder.FLASHBACK;
     public static final Folder AXIOM = Folder.AXIOM;
     public static final Folder SCREENSHOTS = Folder.SCREENSHOTS;
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    /** Settings without a value ({@code null}) are written too; Gson leaves them out otherwise. */
+    private static final Gson GSON =
+            new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().serializeNulls().create();
 
     private Folders() {}
 
