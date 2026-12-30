@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -93,6 +94,17 @@ public final class RetiredDatapacks {
         return dot <= 0 ? name + " (" + number + ")" : name.substring(0, dot) + " (" + number + ")" + name.substring(dot);
     }
 
+    /** False for a path, a name with a drive (D:pack.zip leads out of the world) and a name this system does not allow. */
+    private static boolean isFileName(String name) {
+        if (name.contains("/") || name.contains("\\") || name.equals(".") || name.equals("..")) return false;
+        try {
+            Path path = Path.of(name);
+            return path.getRoot() == null && path.getNameCount() == 1;
+        } catch (InvalidPathException e) {
+            return false;
+        }
+    }
+
     /** The names from the list file; an empty list when there is none. Only plain file names are used. */
     static List<String> names() {
         Path file = FabricLoader.getInstance().getConfigDir().resolve("modpack-setup").resolve("retired-datapacks.txt");
@@ -102,8 +114,8 @@ public final class RetiredDatapacks {
             for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
                 String name = line.strip();
                 if (name.isEmpty() || name.startsWith("#")) continue;
-                if (name.contains("/") || name.contains("\\") || name.equals(".") || name.equals("..")) continue;
-                out.add(name);
+                if (isFileName(name)) out.add(name);
+                else LOGGER.warn("Data packs: \"{}\" in {} is not a plain file name; skipped", name, file);
             }
         } catch (IOException e) {
             LOGGER.warn("Data packs: could not read {}", file, e);

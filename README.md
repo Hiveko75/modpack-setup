@@ -88,9 +88,9 @@ example a 26.1.2 world with "DnT Stronghold Overhaul LITE" in 26.3, which has th
 Right before the game lists a world's data packs, the files named in
 `config/modpack-setup/retired-datapacks.txt` (one per line, from the modpack) are moved from the world's
 `datapacks` folder into `datapacks-moved-by-vanilla-finest` in the world folder. The log says which file was moved.
-Without the list file nothing happens. When a different file of the same name was moved out earlier, both are kept
-(`Name (2).zip`); when it is exactly the same file, one copy is kept there. When a link makes both folders one and the
-same, the data packs stay where they are, and the log says so.
+Without the list file nothing happens; a line that is not a plain file name is skipped. When a different file of the
+same name was moved out earlier, both are kept (`Name (2).zip`); when it is exactly the same file, one copy is kept
+there. When a link makes both folders one and the same, the data packs stay where they are, and the log says so.
 
 ## Resource pack profile after an update
 
@@ -183,9 +183,9 @@ More folders Modpack Setup sets:
 - Empty means the mod's own folder in the instance (`flashback/replays`, `config/axiom/blueprints`); any
   other value is the folder to use (a full path).
 - When switched on, the Home folders module sets both to the shared Minecraft folder once (see
-  above). For Axiom, a folder already set in Axiom's settings is kept. When Axiom's folder cannot be set, it is tried again
-  at the next start, unless you have changed it by then. By default both stay empty
-  (the instance's own folders).
+  above). For Axiom, a folder already set in Axiom's settings is kept, also while its drive is not connected. When
+  Axiom's folder cannot be set, it is tried again at the next start, unless you have changed it by then. By default
+  both stay empty (the instance's own folders).
 - The setup screen's Folders page sets these folders; Mod Menu's Configure button for Modpack Setup opens the same
   screen. Axiom's own settings screen shows and changes the same Axiom setting.
 - In the file, a Windows path can be written with `/` (`D:/Pictures/Minecraft`), with `\\` or with single backslashes, but

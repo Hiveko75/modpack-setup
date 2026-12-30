@@ -59,7 +59,7 @@ public class HomeFolders implements PreLaunchEntrypoint {
     /** Off by default since 1.1.1: folders stay in the instance unless the player asks for the shared folder. */
     public static final String ENABLED_KEY = "homefolders.enabled";
     private static final String AXIOM_DONE_KEY = "homefolders.axiom.config.done";
-    /** Axiom's blueprint setting at the time it could not be changed. */
+    /** There once Axiom's blueprint setting could not be changed. */
     private static final String AXIOM_FAILED_KEY = "homefolders.axiom.config.failed";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -132,20 +132,19 @@ public class HomeFolders implements PreLaunchEntrypoint {
 
     /**
      * Axiom: its own blueprint folder setting (axiom.json, read by Axiom at start-up, after this). Kept when
-     * it already names an existing folder. 1.1.0 kept the folder in the helper's settings instead
+     * it already names a folder, also one that is not there now (on a drive that is not connected, for example): the
+     * modpack sets none itself, so it is the player's choice. 1.1.0 kept the folder in the helper's settings instead
      * ("folder.axiom.blueprints"); that value is carried over when there is one. When it cannot be set, it is tried again
-     * at the next start, unless the setting has changed by then: that is the player's choice.
+     * at the next start, unless the player has chosen a folder by then.
      */
     private static void axiomOnce() {
         if (HelperSettings.has(AXIOM_DONE_KEY)) return;
-        String current = Folders.value(Folders.AXIOM);
-        boolean changedSince = HelperSettings.has(AXIOM_FAILED_KEY) && !HelperSettings.get(AXIOM_FAILED_KEY, "").equals(current);
-        if (!isFolder(current) && !changedSince) {
+        if (Folders.value(Folders.AXIOM).isEmpty()) {
             String earlier = HelperSettings.get(Folders.AXIOM.key, "").trim();
             String target = !earlier.isEmpty() ? earlier : Folders.AXIOM.shared().toString();
             if (!Folders.set(Folders.AXIOM, target)) {
                 LOGGER.warn("Home folders module: {} folder not set, tried again at the next start", Folders.AXIOM.title);
-                if (!HelperSettings.has(AXIOM_FAILED_KEY)) HelperSettings.set(AXIOM_FAILED_KEY, current);
+                if (!HelperSettings.has(AXIOM_FAILED_KEY)) HelperSettings.set(AXIOM_FAILED_KEY, "true");
                 return;
             }
             LOGGER.info("Home folders module: {} folder is {}", Folders.AXIOM.title, target);
@@ -156,15 +155,6 @@ public class HomeFolders implements PreLaunchEntrypoint {
     /** The player chose Axiom's folder on the setup screen: a failed first try is not made again, whatever they chose. */
     public static void axiomChosen() {
         if (HelperSettings.has(AXIOM_FAILED_KEY)) HelperSettings.set(AXIOM_DONE_KEY, "true");
-    }
-
-    private static boolean isFolder(String text) {
-        if (text == null || text.isBlank()) return false;
-        try {
-            return Files.isDirectory(Paths.get(text.trim()));
-        } catch (InvalidPathException e) {
-            return false;
-        }
     }
 
     /** The launcher's Minecraft folder, as One World Folder detects it, under the real home folder; null on an unknown system. */

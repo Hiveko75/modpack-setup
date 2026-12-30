@@ -28,7 +28,7 @@
 - **Damaged `__version.json` of Packed Packs:** when the file is missing or cannot be read, the resource packs stay as you set
   them. Only an update of the modpack applies the profile again. (30 Dec, not tried in the game yet.)
 - **Blueprint folder with the Home folders module:** when Axiom's folder cannot be set, it is tried again at the next start.
-  (30 Dec.)
+  A folder you have set in Axiom stays, also while its drive is not connected. (30 Dec.)
 - **Screenshot folder on 1.21.11 without Screenshot Gallery:** the setting had no effect there. (30 Dec, not tried in the
   game yet.)
 - **Fabric API is required**, as the setup screen does not work without it. The modpacks have it. (30 Dec.)
