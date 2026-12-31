@@ -1,0 +1,186 @@
+{
+  "io.github.hiveko.vanillafinest.helper.HelperSettingsTest": {
+    "windowsPathsWrittenByHandAreReadAsTheyWereMeant(String, String)": [
+      "folder.x=C:\\Games\\new, C:\\Games\\new",
+      "folder.x: C:\\Games\\user, C:\\Games\\user",
+      "folder.x=C:\\\\Games\\\\new, C:\\Games\\new",
+      "folder.x=C\\:\\\\Games\\\\new, C:\\Games\\new",
+      "folder.x=C:/Games/new, C:/Games/new",
+      "folder.x=\\\\server\\share\\me, \\\\server\\share\\me",
+      "folder.x=\\\\\\\\server\\\\share, \\\\server\\share",
+      "folder.x=\\\\server\\u0151\\\\me, \\serverő\\me",
+      "folder.x=\\\\a\\user, \\\\a\\user",
+      "folder.x=x\\u0151, xő",
+      "folder.x=x\\u01, x\\u01",
+      "folder.x=x\\u01zz, x\\u01zz",
+      "folder.x=x\\\\user, x\\user"
+    ]
+  },
+  "io.github.hiveko.vanillafinest.helper.JsonSettingsTest": {
+    "aFileOrDefaultWithoutSettingsIsLeftAsItIs(String)": [
+      "",
+      "{\"a\":",
+      "[1]",
+      "null",
+      "\"x\"",
+      "{} x"
+    ]
+  },
+  "io.github.hiveko.vanillafinest.helper.ModuleCheckTest": {
+    "onlyTheNumberOfAVersionIsCompared(String, String)": [
+      "0.43.6-for-MC26.3, 0.43.6",
+      "5.3.0+26.3, 5.3.0",
+      "7, 7",
+      "1.2.x, 1.2",
+      "1..2, 1",
+      "v1.2, v1.2",
+      ", "
+    ]
+  },
+  "io.github.hiveko.vanillafinest.helper.ResourcePackUpdateTest": {
+    "zeroMeansAnUpdate(String)": [
+      "{\"version\":0}",
+      "{\"version\":0.0}",
+      "{\"version\":0e5}",
+      "{\"version\":-0}"
+    ],
+    "aDamagedVersionFileLeavesTheListAlone(String)": [
+      "",
+      "{",
+      "[]",
+      "{}",
+      "{\"version\":null}",
+      "{\"version\":\"0\"}",
+      "{\"version\":true}",
+      "{\"version\":[0]}",
+      "{\"version\":0.5}",
+      "{\"version\":4294967296}",
+      "{\"version\":1e10000}"
+    ]
+  },
+  "io.github.hiveko.vanillafinest.helper.folders.FoldersTest": {
+    "somethingUnexpectedIsNoAnswer(String)": [
+      "{bro",
+      "[]",
+      "",
+      "{\"blueprint\":1}",
+      "{\"blueprint\":null}",
+      "{\"blueprint\":{\"customPath\":null}}",
+      "{\"blueprint\":{\"customPath\":[]}}"
+    ],
+    "aChoiceIsRefusedWhenTheFileIsNoSettings(String)": [
+      "{bro",
+      "[]",
+      "{\"blueprint\":[]}"
+    ],
+    "aFileThatCannotBeReadIsLeftForTheNextStart(int)": [
+      "1",
+      "2"
+    ],
+    "whenTheLinkLeadsElsewhereTheStepStaysOpen(int)": [
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "io.github.hiveko.vanillafinest.helper.homefolders.HomeFoldersTest": {
+    "anOlderOrUnknownScreenshotGalleryHasNoSuchSetting(String)": [
+      "1.9.4",
+      "beta",
+      "99999999999.0"
+    ]
+  },
+  "io.github.hiveko.vanillafinest.helper.homefolders.OneWorldFolderPathTest": {
+    "theRealFolderIsSetAndTheOtherSettingsAreKept(String)": [
+      "{\"n\":null,\"x\":[1,null]}",
+      "{\"n\":null,\"x\":[1,null],\"external_saves_directory\":\"--auto-detect\"}",
+      "{\"external_saves_directory\":\" \",\"n\":null,\"x\":[1,null]}",
+      "{\"external_saves_directory\":null,\"n\":null,\"x\":[1,null]}"
+    ],
+    "thePlayersFolderAndADamagedFileAreLeftAlone(String)": [
+      "{\"external_saves_directory\":\"/mine\"}",
+      "{\"external_saves_directory\":[]}",
+      "[]",
+      "{bro"
+    ]
+  },
+  "io.github.hiveko.vanillafinest.helper.setup.FolderLinksTest": {
+    "theNameIsOneThatEverySystemAllows(String, String)": [
+      " a/b:c*?\"|d  . , a b c d.url",
+      ".., Folder.url"
+    ],
+    "notesOfEarlierVersionsAndUnfinishedOnesClaimNothing(String)": [
+      "%s",
+      "%s|%s",
+      "|%s|%s",
+      "made",
+      "made|",
+      "made|%s",
+      "made||%s",
+      "|",
+      "||",
+      "|x",
+      "|12-",
+      "|-other|%s|%s",
+      "|x-other|%s|%s"
+    ],
+    "aNoteCannotLeadOutOfTheFolder(String)": [
+      "../outside.url",
+      "..\\outside.url",
+      "x?y.url"
+    ],
+    "oneThatCannotBeReadOrRemovedIsForgotten(Access)": [
+      "READ",
+      "DELETE"
+    ],
+    "whatAnotherGameHasJustBegunIsLeftToIt(long)": [
+      "0",
+      "30",
+      "-30"
+    ],
+    "anUnfinishedNoteIsALeftoverAfterAMinute(long)": [
+      "90",
+      "-90",
+      "86400"
+    ]
+  },
+  "io.github.hiveko.vanillafinest.helper.setup.FolderSetupTest": {
+    "aFolderIsWrittenIntoTheModsFileAndReadBack(Row)": [
+      "SCREENSHOTS",
+      "SCHEMATICS",
+      "REPLAYS",
+      "BLUEPRINTS"
+    ],
+    "aDamagedFileStaysAndGetsNoShortcut(Row)": [
+      "SCREENSHOTS",
+      "SCHEMATICS",
+      "REPLAYS",
+      "BLUEPRINTS"
+    ]
+  },
+  "io.github.hiveko.vanillafinest.helper.setup.KeyNamesTest": {
+    "theHungarianArticleFitsTheName(String, String)": [
+      "Home, a",
+      "Insert, az",
+      "F7, az",
+      "Ö, az",
+      "B, a",
+      "Space, a",
+      "5, az",
+      "2, a",
+      ", a"
+    ]
+  },
+  "io.github.hiveko.vanillafinest.helper.setup.KeyboardLayoutsTest": {
+    "macNamesTheLanguageBeforeTheVariant(String, String)": [
+      "Hungarian, hu",
+      "Hungarian - QWERTY, hu",
+      "Hungarian – QWERTY, hu",
+      "Swiss French, fr",
+      "Swiss German - X - Y, de",
+      "Hungarian-QWERTY, ",
+      "ABC - QWERTZ, ",
+      "U.S., "
+    ]
+  }
+}

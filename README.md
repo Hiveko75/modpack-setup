@@ -288,8 +288,12 @@ gets a game folder of its own in the temporary folder. Mods that the module work
 with the same names, and nothing of the tests gets into the jars. The *SonarQube* workflow runs them before each scan and
 measures with JaCoCo which lines they reach. It stops when a test fails, when a test in `tests/java` is skipped or did not run,
 and when a report is missing, old, or lacks lines of a file. After the scan it compares SonarQube's coverage with the reports.
-It does not notice when a test, or one of the values that a test is run with, is taken out of `tests/java`; Git shows that. To
-run the tests on this computer, set `JAVA_HOME_21_X64` and `JAVA_HOME_25_X64` to a Java 21 and 25:
+
+A test with parameters has to run with exactly the values that `.github/sonar/test-cases.json` lists for it, so a value that is
+added, changed or taken out has to be changed there too. The check does not notice when a test without parameters is taken out
+of `tests/java`; Git shows that.
+
+To run the tests on this computer, set `JAVA_HOME_21_X64` and `JAVA_HOME_25_X64` to a Java 21 and 25:
 
 ```
 bash .github/mc-gradle.sh 26.3 -Pmc=26.3 -I .github/sonar/bytecode.gradle -PanalysisTarget=26.3 analysisCoverage

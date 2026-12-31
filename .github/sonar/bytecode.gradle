@@ -1,5 +1,6 @@
 // Analysis only, for one Minecraft version per run (-PanalysisTarget=<version>). Compiles the mod and tests/java, runs the
 // tests with JaCoCo and checks the report. The jars never see any of it: the normal build does not use this file.
+import groovy.json.JsonSlurper
 import groovy.xml.XmlSlurper
 
 gradle.beforeProject { p ->
@@ -53,6 +54,8 @@ gradle.beforeProject { p ->
                 dependsOn 'compileTestJava'
                 testClassesDirs = p.files(new File(output, 'test'))
                 useJUnitPlatform()
+                // The results name a case only by its number and values. With its test in front, test-cases.json can list it.
+                systemProperty 'junit.jupiter.params.displayname.default', '{displayName} [{index}] {arguments}'
                 if (home) executable = ['bin/java', 'bin/java.exe'].collect { new File(home, it) }.find { it.isFile() }?.path ?: "${home}/bin/java"
                 else logger.lifecycle("JAVA_HOME_${javaVersion}_X64 is not set: the tests run on Gradle's own Java")
                 maxHeapSize = '1g'
@@ -97,6 +100,9 @@ gradle.beforeProject { p ->
                         source.name.endsWith('Test.java') || text =~ /(?m)^\s*@(Test|ParameterizedTest)\b/
                     }
                     if (!wanted) throw new GradleException("No tests in ${sources}")
+                    // Every case of the tests with parameters, by class, test and values. "?" stands for what XML cannot hold.
+                    def listed = new JsonSlurper().parse(new File(root, '.github/sonar/test-cases.json'), 'UTF-8')
+                    def checked = []
                     int count = 0, skipped = 0
                     wanted.each { source ->
                         def name = sources.toPath().relativize(source.toPath()).toString().replace('\\', '/').replace('/', '.') - ~/\.java$/
@@ -112,13 +118,28 @@ gradle.beforeProject { p ->
                         int withParameters = (text =~ /(?m)^\s*@ParameterizedTest\b/).size()
                         if (methods.size() != (text =~ /(?m)^\s*@Test\b/).size()) throw new GradleException("${name}: a test method was not recognised")
                         if (!methods && !withParameters) throw new GradleException("${name} has no tests")
-                        def ran = suite.testcase.collect { it.@name.toString() }
+                        def ran = [], cases = [:]
+                        suite.testcase.each {
+                            def one = (it.@name.toString() =~ /(?s)^(\w+\([^)]*\)) \[\d+\] (.*)$/)
+                            if (one.matches()) cases.computeIfAbsent(one.group(1), { [] }).add(one.group(2))
+                            else ran.add(it.@name.toString())
+                        }
                         def missing = methods.findAll { method -> !ran.any { it.startsWith("${method}(") } }
                         if (missing) throw new GradleException("Minecraft ${mc}: ${name} did not run ${missing}")
-                        if (ran.count { it.startsWith('[1] ') } != withParameters) throw new GradleException("Minecraft ${mc}: ${name} did not run every test with parameters")
+                        if (cases.size() != withParameters) throw new GradleException("Minecraft ${mc}: ${name} did not run every test with parameters")
+                        def expected = listed[name] ?: [:]
+                        (expected.keySet() + cases.keySet()).each { method ->
+                            // Each listed case once: one that ran twice does not stand for another one.
+                            def unlisted = new ArrayList(cases[method] ?: [])
+                            def lost = (expected[method] ?: []).findAll { !unlisted.remove((Object) it) }
+                            if (lost || unlisted) throw new GradleException("Minecraft ${mc}: ${name} ${method}: did not run ${lost}, not in test-cases.json ${unlisted}")
+                        }
+                        checked.add(name)
                         count += suite.@tests.toInteger()
                         skipped += suite.@skipped.toInteger()
                     }
+                    def gone = listed.keySet() - checked
+                    if (gone) throw new GradleException("In test-cases.json, but not in ${sources}: ${gone}")
                     new File(output, 'test-libraries').text = (mockito.files + tools.files).join(',')
                     logger.lifecycle("Minecraft ${mc}: ${count - skipped} tests passed in ${wanted.size()} classes, ${skipped} not for this system")
                 }
