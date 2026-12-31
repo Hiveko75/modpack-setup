@@ -47,11 +47,7 @@ class SetupScreenApplyTest {
     private final List<Call> switched = new ArrayList<>();
 
     /** Equal only with the same screen, not one that looks the same. */
-    private record Call(String name, List<Object> arguments) {
-        private static Call of(String name, Object... arguments) {
-            return new Call(name, Arrays.asList(arguments));
-        }
-    }
+    private record Call(String name, List<Object> arguments) {}
 
     private Game game;
     private MockedStatic<Minecraft> minecraft;
@@ -103,7 +99,7 @@ class SetupScreenApplyTest {
     private <T> MockedStatic<T> recorded(Class<T> type) {
         return mockStatic(type, call -> {
             String name = type.getSimpleName() + "." + call.getMethod().getName();
-            if (SWITCHES.contains(name)) switched.add(Call.of(name, call.getArguments()));
+            if (SWITCHES.contains(name)) switched.add(called(name, call.getArguments()));
             return Mockito.RETURNS_DEFAULTS.answer(call);
         });
     }
@@ -129,8 +125,12 @@ class SetupScreenApplyTest {
         return switched.stream().filter(call -> call.name().startsWith(owner + ".")).toList();
     }
 
+    private static Call called(String name, Object... arguments) {
+        return new Call(name, Arrays.asList(arguments));
+    }
+
     private Call closed() {
-        return Call.of("Compat.setScreen", parent);
+        return called("Compat.setScreen", parent);
     }
 
     private void call(String name) throws ReflectiveOperationException {
@@ -154,7 +154,7 @@ class SetupScreenApplyTest {
         assertEquals("", game.setting("homefolders.axiom.config.done"), "no choice was made");
         verify(distance, never()).set(any());
         verify(options).save();
-        assertEquals(List.of(Call.of("SetupModule.updatePointers"), closed()), switched);
+        assertEquals(List.of(called("SetupModule.updatePointers"), closed()), switched);
     }
 
     @Test
@@ -187,14 +187,14 @@ class SetupScreenApplyTest {
         call("applyAndClose");
         assertEquals("{bro", read(axiom));
         assertEquals("true", game.setting("setup.done"));
-        assertEquals(List.of(Call.of("SetupModule.updatePointers"), closed()), switched);
+        assertEquals(List.of(called("SetupModule.updatePointers"), closed()), switched);
     }
 
     @Test
     void voxySwitchedOnSetsItsRenderDistance() throws Exception {
         choose("voxyOn", true);
         call("applyAndClose");
-        assertEquals(List.of(Call.of("Integrations.setVoxyEnabled", true)), switched("Integrations"));
+        assertEquals(List.of(called("Integrations.setVoxyEnabled", true)), switched("Integrations"));
         verify(distance).set(16);
     }
 
@@ -206,7 +206,7 @@ class SetupScreenApplyTest {
         assertEquals(List.of(), switched("Integrations"));
         choose("voxyOn", false);
         call("applyAndClose");
-        assertEquals(List.of(Call.of("Integrations.setVoxyEnabled", false)), switched("Integrations"));
+        assertEquals(List.of(called("Integrations.setVoxyEnabled", false)), switched("Integrations"));
         choose("voxyInitial", false);
         choose("voxyOn", true);
         mods.when(Integrations::runningOnVulkan).thenReturn(true);
@@ -220,8 +220,8 @@ class SetupScreenApplyTest {
         choose("edgesOn", false);
         choose("edgesInitial", true);
         call("applyAndClose");
-        assertEquals(List.of(Call.of("Cbbg.set", true)), switched("Cbbg"));
-        assertEquals(List.of(Call.of("Edges.set", false)), switched("Edges"));
+        assertEquals(List.of(called("Cbbg.set", true)), switched("Cbbg"));
+        assertEquals(List.of(called("Edges.set", false)), switched("Edges"));
     }
 
     /** Both reload parts of the game, which has to be back on the screen before. */
@@ -231,7 +231,7 @@ class SetupScreenApplyTest {
         choose("shaderInitial", Look.Shader.NONE);
         choose("shader", new Look.Shader("Some.zip", "Some", ""));
         call("applyAndClose");
-        assertEquals(List.of(Call.of("SetupModule.updatePointers"), closed(), Call.of("Iris.apply", "Some.zip")), switched);
+        assertEquals(List.of(called("SetupModule.updatePointers"), closed(), called("Iris.apply", "Some.zip")), switched);
     }
 
     @Test
