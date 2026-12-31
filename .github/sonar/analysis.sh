@@ -35,7 +35,7 @@ configure() {
         else
             bash .github/mc-gradle.sh "$mc" "-Pmc=$mc" "${args[@]}"
         fi
-        for file in libraries test-libraries jacoco.xml; do
+        for file in libraries test-libraries jacoco.xml lines; do
             [[ -s "$output/$mc/$file" ]] || { echo "Missing $file for $mc"; exit 1; }
         done
         for folder in src/main platform/mc26 "platform/mc$mc"; do
@@ -77,6 +77,29 @@ api() {
     curl --fail --silent --show-error --retry 3 --max-time 30 "https://sonarcloud.io/api/$1"
 }
 
+# file, lines with code, lines the tests reach: from the reports of this run, by the same source roots as the modules
+measured() {
+    local mc
+    reached src/main 26.4
+    reached platform/mc26 26.3
+    for mc in "${targets[@]}"; do
+        reached "platform/mc$mc" "$mc"
+    done
+}
+
+reached() {
+    git ls-files "$1/java/*.java" | awk -v root="$1/java/" 'BEGIN { FS = OFS = "\t" }
+        NR == FNR { tracked[$1]; next }
+        (root $1) in tracked { print root $1, $2, $3 }' - "$output/$2/lines"
+}
+
+# The same from SonarQube, for one page of its answer
+shown() {
+    jq -r '.components[] | select(.path | endswith(".java"))
+        | [.path, ([.measures[] | select(.metric == "lines_to_cover").value][0]), ([.measures[] | select(.metric == "uncovered_lines").value][0])]
+        | select(.[1] != null) | @tsv' | awk 'BEGIN { FS = OFS = "\t" } $2 > 0 { print $1, $2, $2 - $3 }'
+}
+
 latest() {
     api "project_analyses/search?project=$project&branch=main&ps=1" | jq -ec '.analyses[0]'
 }
@@ -102,10 +125,21 @@ verify() {
         jq -r '.components[] | select(.language == "java") | "\(.qualifier) \(.path)"' <<< "$result" >> "$output/indexed"
         (( page * 500 < $(jq -er '.paging.total' <<< "$result") )) || break
     done
+    # The coverage SonarQube shows has to be the one of this run, in every file.
+    measured | LC_ALL=C sort > "$output/measured"
+    [[ -s "$output/measured" ]]
+    : > "$output/shown"
+    for ((page=1; ; page++)); do
+        result=$(api "measures/component_tree?component=$project&branch=main&metricKeys=lines_to_cover,uncovered_lines&qualifiers=FIL&ps=500&p=$page")
+        shown <<< "$result" >> "$output/shown"
+        (( page * 500 < $(jq -er '.paging.total' <<< "$result") )) || break
+    done
     [[ $(latest | jq -er '.key') == $(jq -er '.key' <<< "$analysis") ]] || exit 1
     LC_ALL=C sort -o "$output/indexed" "$output/indexed"
     diff -u "$output/tracked" "$output/indexed"
-    echo "Verified $(wc -l < "$output/indexed") Java files for $GITHUB_SHA"
+    LC_ALL=C sort -o "$output/shown" "$output/shown"
+    diff -u "$output/measured" "$output/shown"
+    echo "Verified $(wc -l < "$output/indexed") Java files and the coverage of $(wc -l < "$output/shown") for $GITHUB_SHA"
 }
 
 case "$1" in

@@ -14,6 +14,7 @@ import com.moulberry.axiom.Axiom;
 import io.github.hiveko.vanillafinest.helper.folders.Folders.Seeded;
 import io.github.hiveko.vanillafinest.helper.testing.Game;
 import io.github.hiveko.vanillafinest.helper.testing.Links;
+import io.github.hiveko.vanillafinest.helper.testing.LoadedAgain;
 import io.github.hiveko.vanillafinest.helper.testing.StagedDisk.Access;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -93,12 +94,27 @@ class FoldersTest {
     void whileAxiomRunsItsMemoryCounts() {
         write(file, with("/file"));
         assertEquals(OLD, Folders.current(Folders.AXIOM));
-        Axiom.configuration = null;
-        assertEquals("/file", Folders.current(Folders.AXIOM));
         Axiom.running(null);
         assertEquals("/file", Folders.current(Folders.AXIOM));
-        Axiom.configuration.blueprint = null;
+        Axiom.different();
         assertEquals("/file", Folders.current(Folders.AXIOM), "another version of Axiom");
+    }
+
+    /** The class of Axiom is there before its settings are, so both are loaded once more for this. */
+    @Test
+    void whileAxiomStartsTheFileCounts() throws Exception {
+        write(file, with("/file"));
+        System.setProperty(Axiom.STARTING, "true");
+        try (LoadedAgain again = new LoadedAgain("com.moulberry.axiom.", "io.github.hiveko.vanillafinest.helper.")) {
+            assertNull(again.loadClass("com.moulberry.axiom.Axiom").getField("configuration").get(null));
+            Class<?> folders = again.loadClass(Folders.class.getName());
+            Object axiom = folders.getField("AXIOM").get(null);
+            assertEquals("/file", folders.getMethod("current", axiom.getClass()).invoke(null, axiom));
+            assertEquals(true, folders.getMethod("set", axiom.getClass(), String.class).invoke(null, axiom, chosen));
+        } finally {
+            System.clearProperty(Axiom.STARTING);
+        }
+        assertEquals(chosen, inFile());
     }
 
     @Test
@@ -127,7 +143,7 @@ class FoldersTest {
 
     @Test
     void aChoiceIsAlsoSavedWithoutAxiomInMemory() {
-        Axiom.configuration = null;
+        Axiom.different();
         write(preset, "{\"from\":\"default\"}");
         assertTrue(Folders.set(Folders.AXIOM, chosen));
         assertEquals(chosen, inFile());

@@ -80,20 +80,36 @@ gradle.beforeProject { p ->
                     html.required.set(false)
                 }
             }
-            // Every test class has to have run, without a failure.
+            // Every test in tests/java has to have run, without a failure. On Windows these need rights that it may not give.
+            def windowsMaySkip = ['io.github.hiveko.vanillafinest.helper.HelperSettingsTest aLinkedSettingsFileStaysALink()',
+                                  'io.github.hiveko.vanillafinest.helper.JsonSettingsTest aLinkedFileStaysALink()',
+                                  'io.github.hiveko.vanillafinest.helper.ResourcePackUpdateTest theRightsOfTheFileStay()']
+            def maySkip = System.getProperty('os.name').startsWith('Windows') ? windowsMaySkip : []
             p.tasks.register('analysisTests') {
                 dependsOn test
                 doLast {
                     def results = new File(output, 'results')
-                    def wanted = p.fileTree(sources).matching { include '**/*Test.java' }.collect { it.name - '.java' }
+                    def wanted = p.fileTree(sources).matching { include '**/*Test.java' }.files
                     if (!wanted) throw new GradleException("No tests in ${sources}")
                     int count = 0, skipped = 0
-                    wanted.each { name ->
-                        def file = results.listFiles().find { it.name.startsWith('TEST-') && it.name.endsWith(".${name}.xml") }
-                        if (!file || file.lastModified() < started - 2000) throw new GradleException("Minecraft ${mc}: ${name} did not run")
+                    wanted.each { source ->
+                        def name = sources.toPath().relativize(source.toPath()).toString().replace('\\', '/').replace('/', '.') - ~/\.java$/
+                        def file = new File(results, "TEST-${name}.xml")
+                        if (!file.isFile() || file.lastModified() < started - 2000) throw new GradleException("Minecraft ${mc}: ${name} did not run")
                         def suite = new XmlSlurper().parse(file)
                         if (suite.@failures.toInteger() + suite.@errors.toInteger() > 0) throw new GradleException("Minecraft ${mc}: ${name} failed")
-                        if (suite.@tests.toInteger() <= suite.@skipped.toInteger()) throw new GradleException("Minecraft ${mc}: ${name} ran no test")
+                        def left = suite.testcase.findAll { !it.skipped.isEmpty() }.collect { "${name} ${it.@name}".toString() } - maySkip
+                        if (left) throw new GradleException("Minecraft ${mc}: skipped: ${left}")
+                        // The results name a test by its method, and the cases of a test with parameters by number.
+                        def text = source.getText('UTF-8')
+                        def methods = (text =~ /(?m)^\s*@Test\s+(?:@\w+(?:\([^)]*\))?\s+)*(?:\w+\s+)*?void\s+(\w+)\(/).collect { it[1] }
+                        int withParameters = (text =~ /(?m)^\s*@ParameterizedTest\b/).size()
+                        if (methods.size() != (text =~ /(?m)^\s*@Test\b/).size()) throw new GradleException("${name}: a test method was not recognised")
+                        if (!methods && !withParameters) throw new GradleException("${name} has no tests")
+                        def ran = suite.testcase.collect { it.@name.toString() }
+                        def missing = methods.findAll { method -> !ran.any { it.startsWith("${method}(") } }
+                        if (missing) throw new GradleException("Minecraft ${mc}: ${name} did not run ${missing}")
+                        if (ran.count { it.startsWith('[1] ') } != withParameters) throw new GradleException("Minecraft ${mc}: ${name} did not run every test with parameters")
                         count += suite.@tests.toInteger()
                         skipped += suite.@skipped.toInteger()
                     }
@@ -101,7 +117,7 @@ gradle.beforeProject { p ->
                     logger.lifecycle("Minecraft ${mc}: ${count - skipped} tests passed in ${wanted.size()} classes, ${skipped} not for this system")
                 }
             }
-            // The report has to be from this run, and has to know every source file that has code in it.
+            // The report has to be from this run, and has to know the lines of every source file that has code in it.
             p.tasks.register('analysisCoverage') {
                 dependsOn 'analysisBytecode', 'analysisTests', 'jacocoTestReport'
                 doLast {
@@ -117,6 +133,12 @@ gradle.beforeProject { p ->
                             .collect { new File(output, 'main').toPath().relativize(it.toPath()).toString().replace('\\', '/') - '.class' + '.java' }
                     def missing = compiled - known
                     if (!compiled || missing) throw new GradleException("Minecraft ${mc}: not in the coverage report: ${missing}")
+                    def files = report.package.collectMany { pack -> pack.sourcefile.collect { [name: "${pack.@name}/${it.@name}".toString(),
+                            code: it.counter.any { c -> c.@type == 'INSTRUCTION' }, total: it.line.size(), covered: it.line.count { l -> l.@ci.toInteger() > 0 }] } }
+                    def empty = files.findAll { it.code && !it.total }*.name
+                    if (empty) throw new GradleException("Minecraft ${mc}: no lines in the coverage report: ${empty}")
+                    // For the comparison with what SonarQube took over: file, lines with code, lines the tests reach.
+                    new File(output, 'lines').text = files.findAll { it.total }.collect { "${it.name}\t${it.total}\t${it.covered}\n" }.join()
                     def lines = report.counter.find { it.@type == 'LINE' }
                     if (!lines || lines.@covered.toInteger() == 0) throw new GradleException("Minecraft ${mc}: the coverage report is empty")
                     logger.lifecycle("Minecraft ${mc}: the tests reach ${lines.@covered} of ${lines.@covered.toInteger() + lines.@missed.toInteger()} lines of code")

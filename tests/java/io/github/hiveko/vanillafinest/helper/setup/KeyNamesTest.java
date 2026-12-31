@@ -59,8 +59,8 @@ class KeyNamesTest {
     void end() throws IOException {
         keys.close();
         minecraft.close();
-        ModifierManager.modifiers = Map.of();
-        MultiKeyBindingManager.bindings = Map.of();
+        ModifierManager.use(Map.of());
+        MultiKeyBindingManager.use(Map.of());
         Texts.use(new JsonObject());
         game.close();
     }
@@ -90,9 +90,9 @@ class KeyNamesTest {
     void theModifiersAreShortAndNamedOnce() {
         game.mod("multi-key-bindings", "1.4.1");
         assertEquals("F12", KeyNames.name(ID));
-        ModifierManager.modifiers = Map.of(ID, List.of(key("key.keyboard.left.control", "Left Control"),
+        ModifierManager.use(Map.of(ID, List.of(key("key.keyboard.left.control", "Left Control"),
                 key("key.keyboard.right.control", "Right Control"), key("key.keyboard.left.alt", "Left Alt"),
-                key("key.keyboard.left.shift", "Left Shift"), key("key.keyboard.g", "G")));
+                key("key.keyboard.left.shift", "Left Shift"), key("key.keyboard.g", "G"))));
         assertEquals("Ctrl + Alt + Shift + G + F12", KeyNames.name(ID));
         assertEquals("Press Ctrl + Alt + Shift + G + F12.", KeyNames.fill("Press {key:" + ID + "}."));
     }
@@ -100,7 +100,7 @@ class KeyNamesTest {
     @Test
     void theExtraKeysFollow() {
         game.mod("multi-key-bindings", "1.4.1");
-        MultiKeyBindingManager.bindings = Map.of(ID, List.of(new MultiKeyBinding(null), new MultiKeyBinding(key("key.keyboard.h", "H"))));
+        MultiKeyBindingManager.use(Map.of(ID, List.of(new MultiKeyBinding(null), new MultiKeyBinding(key("key.keyboard.h", "H")))));
         assertEquals("F12" + SetupTexts.get("key.or") + "H", KeyNames.name(ID));
         when(mapping.isUnbound()).thenReturn(true);
         assertEquals("H", KeyNames.name(ID));
@@ -109,7 +109,7 @@ class KeyNamesTest {
     @Test
     void whenTheModifiersCannotBeReadTheGamesNameHasThem() {
         game.mod("multi-key-bindings", "2.0");
-        ModifierManager.modifiers = null;
+        ModifierManager.use(null);
         assertEquals("Left Control + F12", KeyNames.name(ID));
     }
 

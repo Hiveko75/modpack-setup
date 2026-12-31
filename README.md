@@ -286,8 +286,9 @@ version's `CHANGELOG.md` section as notes. Locally (Java 25 and 21):
 The regression tests are in `tests/java` and run on all six versions, against the classes of that version. Each test
 gets a game folder of its own in the temporary folder. Mods that the module works with are replaced by small stand-ins
 with the same names, and nothing of the tests gets into the jars. The *SonarQube* workflow runs them before each scan and
-measures with JaCoCo which lines they reach; it stops when a test fails or does not run, or when a report is missing. To run
-them on this computer, set `JAVA_HOME_21_X64` and `JAVA_HOME_25_X64` to a Java 21 and 25:
+measures with JaCoCo which lines they reach. It stops when a test fails, when a test in `tests/java` is skipped or did not run,
+and when a report is missing, old, or has no lines for a file with code. After the scan it compares SonarQube's coverage with
+the reports. To run the tests on this computer, set `JAVA_HOME_21_X64` and `JAVA_HOME_25_X64` to a Java 21 and 25:
 
 ```
 bash .github/mc-gradle.sh 26.3 -Pmc=26.3 -I .github/sonar/bytecode.gradle -PanalysisTarget=26.3 analysisCoverage
@@ -296,7 +297,7 @@ bash .github/mc-gradle.sh 26.3 -Pmc=26.3 -I .github/sonar/bytecode.gradle -Panal
 
 The first line works for every 26.x version, the second for 1.21.11 too. The results are in `build/sonar/<version>`: `results`
 for the tests, `jacoco.xml` for the coverage. `analysisTests` instead of `analysisCoverage` runs the tests alone. On Windows
-the tests that need a link to a file or Linux file rights are skipped when the system does not allow them.
+the three tests that need a link to a file or Linux file rights may be skipped when the system does not allow them.
 
 The setup screen and the GUI scale module are written once, for 26.x, in `platform/mc26/java` (used by
 the 26.4, 26.3, 26.2 and 26.1.2 builds). What differs by version is in `platform/mc<version>/java/.../setup/Compat.java`:

@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 /** Two games take turns, and nobody is held up for long. */
 class AxiomLockTest {
@@ -74,10 +75,25 @@ class AxiomLockTest {
     }
 
     @Test
-    void doesNotWaitLongerThanAsked() {
-        try (AxiomLock first = AxiomLock.take(0); AxiomLock second = AxiomLock.take(50)) {
+    @Timeout(20)
+    void givesUpWhenTheTimeIsOver() {
+        AtomicInteger tries = new AtomicInteger();
+        game.during((access, path) -> {
+            if (access == Access.LOCK) tries.incrementAndGet();
+        });
+        try (AxiomLock first = AxiomLock.take(0)) {
             assertFalse(first.busy());
-            assertTrue(second.busy());
+            tries.set(0);
+            try (AxiomLock second = AxiomLock.take(0)) {
+                assertTrue(second.busy());
+            }
+            assertEquals(1, tries.getAndSet(0), "no time to wait: one look");
+            long start = System.nanoTime();
+            try (AxiomLock third = AxiomLock.take(50)) {
+                assertTrue(third.busy());
+            }
+            assertTrue(System.nanoTime() - start >= 50_000_000, "not before the time is over");
+            assertTrue(tries.get() > 1, "looks again while it waits");
         }
     }
 

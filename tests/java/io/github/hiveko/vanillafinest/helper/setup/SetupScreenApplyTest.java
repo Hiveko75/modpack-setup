@@ -6,8 +6,6 @@ import static io.github.hiveko.vanillafinest.helper.testing.Game.write;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -24,6 +22,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,11 +34,17 @@ import net.minecraft.client.resources.language.LanguageManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InOrder;
 import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 /** What the last button of the setup screen saves. The game around the screen is not running, so nothing is drawn. */
 class SetupScreenApplyTest {
+    /** What the screen switches in the game and in other mods. Everything else it calls there only asks something. */
+    private static final Set<String> SWITCHES = Set.of("Integrations.setVoxyEnabled", "Cbbg.set", "Edges.set", "Iris.apply",
+            "SetupModule.updatePointers", "Compat.setScreen");
+    private static final String CLOSED = "Compat.setScreen[the screen before]";
+    /** The calls of these, in their order. */
+    private final List<String> switched = new ArrayList<>();
     private Game game;
     private MockedStatic<Minecraft> minecraft;
     private MockedStatic<Compat> compat;
@@ -68,14 +73,14 @@ class SetupScreenApplyTest {
         set(Minecraft.class, client, "options", options);
         minecraft = mockStatic(Minecraft.class);
         minecraft.when(Minecraft::getInstance).thenReturn(client);
-        compat = mockStatic(Compat.class);
-        mods = mockStatic(Integrations.class);
-        iris = mockStatic(Integrations.Iris.class);
+        compat = recorded(Compat.class);
+        mods = recorded(Integrations.class);
+        iris = recorded(Integrations.Iris.class);
         iris.when(Integrations.Iris::pack).thenReturn("");
-        cbbg = mockStatic(Integrations.Cbbg.class);
-        edges = mockStatic(Integrations.Edges.class);
-        module = mockStatic(SetupModule.class);
-        parent = mock(Screen.class);
+        cbbg = recorded(Integrations.Cbbg.class);
+        edges = recorded(Integrations.Edges.class);
+        module = recorded(SetupModule.class);
+        parent = mock(Screen.class, "the screen before");
         screen = new SetupScreen(parent);
         set(Screen.class, screen, "minecraft", client);
     }
@@ -85,6 +90,14 @@ class SetupScreenApplyTest {
         for (MockedStatic<?> mocked : List.of(module, edges, cbbg, iris, mods, compat, minecraft)) mocked.close();
         Texts.use(new JsonObject());
         game.close();
+    }
+
+    private <T> MockedStatic<T> recorded(Class<T> type) {
+        return mockStatic(type, call -> {
+            String name = type.getSimpleName() + "." + call.getMethod().getName();
+            if (SWITCHES.contains(name)) switched.add(name + List.of(call.getArguments()));
+            return Mockito.RETURNS_DEFAULTS.answer(call);
+        });
     }
 
     private static void set(Class<?> owner, Object of, String name, Object value) throws ReflectiveOperationException {
@@ -102,6 +115,10 @@ class SetupScreenApplyTest {
         Field field = SetupScreen.class.getDeclaredField(name);
         field.setAccessible(true);
         return (T) field.get(screen);
+    }
+
+    private List<String> switched(String owner) {
+        return switched.stream().filter(name -> name.startsWith(owner + ".")).toList();
     }
 
     private void call(String name) throws ReflectiveOperationException {
@@ -123,14 +140,9 @@ class SetupScreenApplyTest {
         assertFalse(Files.exists(game.config.resolve("axiom/axiom.json")));
         assertEquals("true", game.setting("setup.done"));
         assertEquals("", game.setting("homefolders.axiom.config.done"), "no choice was made");
-        mods.verify(() -> Integrations.setVoxyEnabled(anyBoolean()), never());
-        cbbg.verify(() -> Integrations.Cbbg.set(anyBoolean()), never());
-        edges.verify(() -> Integrations.Edges.set(anyBoolean()), never());
-        iris.verify(() -> Integrations.Iris.apply(any()), never());
         verify(distance, never()).set(any());
-        module.verify(SetupModule::updatePointers);
         verify(options).save();
-        compat.verify(() -> Compat.setScreen(parent));
+        assertEquals(List.of("SetupModule.updatePointers[]", CLOSED), switched);
     }
 
     @Test
@@ -163,14 +175,14 @@ class SetupScreenApplyTest {
         call("applyAndClose");
         assertEquals("{bro", read(axiom));
         assertEquals("true", game.setting("setup.done"));
-        compat.verify(() -> Compat.setScreen(parent));
+        assertEquals(CLOSED, switched.getLast());
     }
 
     @Test
     void voxySwitchedOnSetsItsRenderDistance() throws Exception {
         choose("voxyOn", true);
         call("applyAndClose");
-        mods.verify(() -> Integrations.setVoxyEnabled(true));
+        assertEquals(List.of("Integrations.setVoxyEnabled[true]"), switched("Integrations"));
         verify(distance).set(16);
     }
 
@@ -179,10 +191,10 @@ class SetupScreenApplyTest {
         choose("voxyInitial", true);
         choose("voxyOn", true);
         call("applyAndClose");
-        mods.verify(() -> Integrations.setVoxyEnabled(anyBoolean()), never());
+        assertEquals(List.of(), switched("Integrations"));
         choose("voxyOn", false);
         call("applyAndClose");
-        mods.verify(() -> Integrations.setVoxyEnabled(false));
+        assertEquals(List.of("Integrations.setVoxyEnabled[false]"), switched("Integrations"));
         choose("voxyInitial", false);
         choose("voxyOn", true);
         mods.when(Integrations::runningOnVulkan).thenReturn(true);
@@ -196,8 +208,8 @@ class SetupScreenApplyTest {
         choose("edgesOn", false);
         choose("edgesInitial", true);
         call("applyAndClose");
-        cbbg.verify(() -> Integrations.Cbbg.set(true));
-        edges.verify(() -> Integrations.Edges.set(false));
+        assertEquals(List.of("Cbbg.set[true]"), switched("Cbbg"));
+        assertEquals(List.of("Edges.set[false]"), switched("Edges"));
     }
 
     /** Both reload parts of the game, which has to be back on the screen before. */
@@ -207,9 +219,7 @@ class SetupScreenApplyTest {
         choose("shaderInitial", Look.Shader.NONE);
         choose("shader", new Look.Shader("Some.zip", "Some", ""));
         call("applyAndClose");
-        InOrder order = inOrder(Compat.class, Integrations.Iris.class);
-        order.verify(compat, () -> Compat.setScreen(parent));
-        order.verify(iris, () -> Integrations.Iris.apply("Some.zip"));
+        assertEquals(List.of("SetupModule.updatePointers[]", CLOSED, "Iris.apply[Some.zip]"), switched);
     }
 
     @Test

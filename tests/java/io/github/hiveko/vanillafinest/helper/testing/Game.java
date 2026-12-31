@@ -67,7 +67,7 @@ public final class Game implements AutoCloseable {
         system("Linux");
         property("user.home", home.toString());
         reset(RealHome.class, "found", null);
-        Axiom.configuration = null;
+        Axiom.different();
         restart();
     }
 

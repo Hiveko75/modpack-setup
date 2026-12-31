@@ -212,7 +212,7 @@ public final class StagedDisk extends FileSystemProvider {
         }
 
         @Override
-        public Iterable<Path> getRootDirectories() {
+        public List<Path> getRootDirectories() {
             return StreamSupport.stream(DISK.getRootDirectories().spliterator(), false).map(StagedDisk.this::wrap).toList();
         }
 

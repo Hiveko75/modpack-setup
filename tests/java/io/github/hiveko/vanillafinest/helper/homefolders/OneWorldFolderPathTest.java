@@ -18,13 +18,13 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** One World Folder gets the real worlds folder when the launcher moved the home folder. */
 class OneWorldFolderPathTest {
-    @TempDir
     private Path config;
     private Path file;
     private Path minecraft;
 
     @BeforeEach
-    void start() throws Exception {
+    void start(@TempDir Path folder) throws Exception {
+        config = folder;
         file = config.resolve("oneworldfolder/oneworldfolder.json");
         minecraft = Files.createDirectories(config.resolve("home/.minecraft"));
     }

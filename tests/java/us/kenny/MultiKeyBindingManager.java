@@ -7,9 +7,14 @@ import us.kenny.core.MultiKeyBinding;
 
 /** Stands in for Multi Key Bindings; see {@link ModifierManager}. */
 public final class MultiKeyBindingManager {
-    public static Map<String, List<MultiKeyBinding>> bindings = Map.of();
+    private static Map<String, List<MultiKeyBinding>> bindings = Map.of();
 
     private MultiKeyBindingManager() {}
+
+    /** The extra keys of each action from now on. */
+    public static void use(Map<String, List<MultiKeyBinding>> all) {
+        bindings = all;
+    }
 
     public static Collection<MultiKeyBinding> getKeyBindings(String action) {
         return bindings.getOrDefault(action, List.of());
