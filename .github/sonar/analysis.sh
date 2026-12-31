@@ -77,7 +77,7 @@ api() {
     curl --fail --silent --show-error --retry 3 --max-time 30 "https://sonarcloud.io/api/$1"
 }
 
-# file, lines with code, lines the tests reach: from the reports of this run, by the same source roots as the modules
+# file, lines with code, of these reached by the tests, branches, of these reached: from the reports of this run, by the same source roots as the modules
 measured() {
     local mc
     reached src/main 26.4
@@ -90,14 +90,15 @@ measured() {
 reached() {
     git ls-files "$1/java/*.java" | awk -v root="$1/java/" 'BEGIN { FS = OFS = "\t" }
         NR == FNR { tracked[$1]; next }
-        (root $1) in tracked { print root $1, $2, $3 }' - "$output/$2/lines"
+        (root $1) in tracked { print root $1, $2, $3, $4, $5 }' - "$output/$2/lines"
 }
 
 # The same from SonarQube, for one page of its answer
 shown() {
     jq -r '.components[] | select(.path | endswith(".java"))
-        | [.path, ([.measures[] | select(.metric == "lines_to_cover").value][0]), ([.measures[] | select(.metric == "uncovered_lines").value][0])]
-        | select(.[1] != null) | @tsv' | awk 'BEGIN { FS = OFS = "\t" } $2 > 0 { print $1, $2, $2 - $3 }'
+        | [.path, ([.measures[] | select(.metric == "lines_to_cover").value][0]), ([.measures[] | select(.metric == "uncovered_lines").value][0]),
+            ([.measures[] | select(.metric == "conditions_to_cover").value][0]), ([.measures[] | select(.metric == "uncovered_conditions").value][0])]
+        | select(.[1] != null) | @tsv' | awk 'BEGIN { FS = OFS = "\t" } $2 > 0 { print $1, $2, $2 - $3, $4 + 0, $4 - $5 }'
 }
 
 latest() {
@@ -130,7 +131,7 @@ verify() {
     [[ -s "$output/measured" ]]
     : > "$output/shown"
     for ((page=1; ; page++)); do
-        result=$(api "measures/component_tree?component=$project&branch=main&metricKeys=lines_to_cover,uncovered_lines&qualifiers=FIL&ps=500&p=$page")
+        result=$(api "measures/component_tree?component=$project&branch=main&metricKeys=lines_to_cover,uncovered_lines,conditions_to_cover,uncovered_conditions&qualifiers=FIL&ps=500&p=$page")
         shown <<< "$result" >> "$output/shown"
         (( page * 500 < $(jq -er '.paging.total' <<< "$result") )) || break
     done

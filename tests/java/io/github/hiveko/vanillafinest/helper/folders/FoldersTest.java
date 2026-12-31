@@ -110,11 +110,14 @@ class FoldersTest {
             Class<?> folders = again.loadClass(Folders.class.getName());
             Object axiom = folders.getField("AXIOM").get(null);
             assertEquals("/file", folders.getMethod("current", axiom.getClass()).invoke(null, axiom));
+            Files.delete(file);
+            write(preset, "{\"from\":\"default\"}");
             assertEquals(true, folders.getMethod("set", axiom.getClass(), String.class).invoke(null, axiom, chosen));
         } finally {
             System.clearProperty(Axiom.STARTING);
         }
         assertEquals(chosen, inFile());
+        assertEquals("default", json(file).get("from").getAsString());
     }
 
     @Test

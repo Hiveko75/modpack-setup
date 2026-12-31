@@ -89,7 +89,13 @@ gradle.beforeProject { p ->
                 dependsOn test
                 doLast {
                     def results = new File(output, 'results')
-                    def wanted = p.fileTree(sources).matching { include '**/*Test.java' }.files
+                    // Every file with tests in it, whatever its name is.
+                    def wanted = p.fileTree(sources).matching { include '**/*.java' }.files.findAll { source ->
+                        def text = source.getText('UTF-8')
+                        def other = (text =~ /(?m)^\s*@(RepeatedTest|TestFactory|TestTemplate|Nested)\b/).collect { it[1] }
+                        if (other) throw new GradleException("${source.name}: this check does not know ${other}")
+                        source.name.endsWith('Test.java') || text =~ /(?m)^\s*@(Test|ParameterizedTest)\b/
+                    }
                     if (!wanted) throw new GradleException("No tests in ${sources}")
                     int count = 0, skipped = 0
                     wanted.each { source ->
@@ -133,12 +139,25 @@ gradle.beforeProject { p ->
                             .collect { new File(output, 'main').toPath().relativize(it.toPath()).toString().replace('\\', '/') - '.class' + '.java' }
                     def missing = compiled - known
                     if (!compiled || missing) throw new GradleException("Minecraft ${mc}: not in the coverage report: ${missing}")
-                    def files = report.package.collectMany { pack -> pack.sourcefile.collect { [name: "${pack.@name}/${it.@name}".toString(),
-                            code: it.counter.any { c -> c.@type == 'INSTRUCTION' }, total: it.line.size(), covered: it.line.count { l -> l.@ci.toInteger() > 0 }] } }
-                    def empty = files.findAll { it.code && !it.total }*.name
-                    if (empty) throw new GradleException("Minecraft ${mc}: no lines in the coverage report: ${empty}")
-                    // For the comparison with what SonarQube took over: file, lines with code, lines the tests reach.
-                    new File(output, 'lines').text = files.findAll { it.total }.collect { "${it.name}\t${it.total}\t${it.covered}\n" }.join()
+                    def files = report.package.collectMany { pack ->
+                        def withCode = pack.'class'.findAll { it.counter.any { c -> c.@type == 'INSTRUCTION' } }.collect { it.@sourcefilename.toString() } as Set
+                        pack.sourcefile.collect { source ->
+                            def name = "${pack.@name}/${source.@name}".toString()
+                            def rows = source.line.collect { l -> ['nr', 'ci', 'mb', 'cb'].collect { l["@${it}"].toInteger() } }
+                            def sums = [LINE: [rows.size(), rows.count { it[1] > 0 }], BRANCH: [rows.sum(0) { it[2] + it[3] }, rows.sum(0) { it[3] }]]
+                            if (!rows && withCode.contains(source.@name.toString())) throw new GradleException("Minecraft ${mc}: no lines in the coverage report: ${name}")
+                            if (rows*.first().toSet().size() != rows.size()) throw new GradleException("Minecraft ${mc}: a line is twice in the coverage report: ${name}")
+                            // The report also has the sums of each file: no line may be missing.
+                            sums.each { type, sum ->
+                                def counter = source.counter.find { it.@type == type }
+                                def expected = counter.isEmpty() ? [0, 0] : [counter.@missed.toInteger() + counter.@covered.toInteger(), counter.@covered.toInteger()]
+                                if (sum != expected) throw new GradleException("Minecraft ${mc}: the coverage report is incomplete: ${name} has ${sum} of ${expected} (${type})")
+                            }
+                            [name, *sums.LINE, *sums.BRANCH]
+                        }
+                    }
+                    // For the comparison with what SonarQube took over: file, lines with code, of these reached, branches, of these reached.
+                    new File(output, 'lines').text = files.findAll { it[1] }.collect { it.join('\t') + '\n' }.join()
                     def lines = report.counter.find { it.@type == 'LINE' }
                     if (!lines || lines.@covered.toInteger() == 0) throw new GradleException("Minecraft ${mc}: the coverage report is empty")
                     logger.lifecycle("Minecraft ${mc}: the tests reach ${lines.@covered} of ${lines.@covered.toInteger() + lines.@missed.toInteger()} lines of code")
