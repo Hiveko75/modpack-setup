@@ -10,9 +10,14 @@ public final class ModifierManager {
 
     private ModifierManager() {}
 
-    /** The modifiers of each action from now on; null stands for a version that cannot name them. */
+    /** The modifiers of each action from now on. */
     public static void use(Map<String, List<InputConstants.Key>> all) {
-        modifiers = all == null ? null : Map.copyOf(all);
+        modifiers = Map.copyOf(all);
+    }
+
+    /** From now on a version that cannot name them. */
+    public static void different() {
+        modifiers = null;
     }
 
     public static Map<String, List<InputConstants.Key>> getAllModifiers() {

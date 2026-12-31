@@ -109,7 +109,7 @@ class KeyNamesTest {
     @Test
     void whenTheModifiersCannotBeReadTheGamesNameHasThem() {
         game.mod("multi-key-bindings", "2.0");
-        ModifierManager.use(null);
+        ModifierManager.different();
         assertEquals("Left Control + F12", KeyNames.name(ID));
     }
 
