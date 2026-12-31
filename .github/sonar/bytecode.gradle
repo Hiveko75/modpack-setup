@@ -1,8 +1,14 @@
-// Analysis only. Keep the six Loom classpaths and outputs separate.
+// Analysis only, for one Minecraft version per run (-PanalysisTarget=<version>). Compiles the mod and tests/java, runs the
+// tests with JaCoCo and checks the report. The jars never see any of it: the normal build does not use this file.
+import groovy.xml.XmlSlurper
+
 gradle.beforeProject { p ->
     if (p != p.rootProject || !p.hasProperty('analysisTarget')) return
     p.plugins.withId('java') {
-        def output = new File(System.getenv('GITHUB_WORKSPACE'), "build/sonar/${p.analysisTarget}")
+        def mc = p.analysisTarget.toString()
+        def root = p.file('gradle/wrapper').isDirectory() ? p.projectDir : p.projectDir.parentFile
+        // Every version has its own classes, class path, results and report, all from this run.
+        def output = new File(root, "build/sonar/${mc}")
         def main = p.tasks.named('compileJava', JavaCompile)
         main.configure {
             destinationDirectory.set(new File(output, 'main'))
@@ -12,6 +18,109 @@ gradle.beforeProject { p ->
             doLast {
                 def jars = main.get().classpath.files.findAll { it.isFile() && it.name.endsWith('.jar') }
                 new File(output, 'libraries').text = jars.join(',')
+            }
+        }
+
+        p.pluginManager.apply('jacoco')
+        p.jacoco.toolVersion = '0.8.14'
+        def mockito = p.configurations.detachedConfiguration(p.dependencies.create('org.mockito:mockito-core:5.21.0'))
+        def tools = p.configurations.detachedConfiguration(
+                p.dependencies.create('org.junit.jupiter:junit-jupiter:5.11.4'),
+                p.dependencies.create('org.junit.platform:junit-platform-launcher:1.11.4'),
+                p.dependencies.create('org.apiguardian:apiguardian-api:1.1.2'))
+        def sources = new File(root, 'tests/java')
+        def javaVersion = mc.startsWith('1.') ? 21 : 25
+        def home = System.getenv("JAVA_HOME_${javaVersion}_X64")
+        def started = System.currentTimeMillis()
+
+        p.afterEvaluate {
+            def game = p.files(main.flatMap { it.destinationDirectory }, p.sourceSets.main.output.resourcesDir,
+                    p.configurations.runtimeClasspath, p.configurations.compileClasspath)
+            p.sourceSets.test {
+                java.srcDirs = [sources]
+                resources.srcDirs = []
+                compileClasspath = game + mockito + tools
+                // Minecraft 1.21's keyboard class loads the game's native libraries.
+                def natives = p.files(p.configurations.matching { it.name == 'minecraftNatives' })
+                runtimeClasspath = p.files(new File(output, 'test')) + game + natives + mockito + tools
+            }
+            p.tasks.named('compileTestJava', JavaCompile) {
+                dependsOn main, 'processResources'
+                destinationDirectory.set(new File(output, 'test'))
+                options.compilerArgs.add('-proc:none')
+            }
+            def test = p.tasks.named('test', Test) {
+                dependsOn 'compileTestJava'
+                testClassesDirs = p.files(new File(output, 'test'))
+                useJUnitPlatform()
+                if (home) executable = ['bin/java', 'bin/java.exe'].collect { new File(home, it) }.find { it.isFile() }?.path ?: "${home}/bin/java"
+                else logger.lifecycle("JAVA_HOME_${javaVersion}_X64 is not set: the tests run on Gradle's own Java")
+                maxHeapSize = '1g'
+                jvmArgumentProviders.add({ ["-javaagent:${mockito.files.find { it.name.startsWith('mockito-core-') }}".toString()] } as CommandLineArgumentProvider)
+                reports.junitXml.outputLocation.set(new File(output, 'results'))
+                reports.html.required.set(false)
+                testLogging {
+                    events 'failed'
+                    exceptionFormat 'full'
+                }
+                outputs.upToDateWhen { false }
+                jacoco {
+                    destinationFile = new File(output, 'tests.exec')
+                    includes = ['io.github.hiveko.vanillafinest.*']
+                }
+            }
+            p.tasks.named('jacocoTestReport', JacocoReport) {
+                dependsOn test
+                classDirectories.setFrom(new File(output, 'main'))
+                sourceDirectories.setFrom(p.sourceSets.main.java.srcDirs)
+                outputs.upToDateWhen { false }
+                reports {
+                    xml.required.set(true)
+                    xml.outputLocation.set(new File(output, 'jacoco.xml'))
+                    html.required.set(false)
+                }
+            }
+            // Every test class has to have run, without a failure.
+            p.tasks.register('analysisTests') {
+                dependsOn test
+                doLast {
+                    def results = new File(output, 'results')
+                    def wanted = p.fileTree(sources).matching { include '**/*Test.java' }.collect { it.name - '.java' }
+                    if (!wanted) throw new GradleException("No tests in ${sources}")
+                    int count = 0, skipped = 0
+                    wanted.each { name ->
+                        def file = results.listFiles().find { it.name.startsWith('TEST-') && it.name.endsWith(".${name}.xml") }
+                        if (!file || file.lastModified() < started - 2000) throw new GradleException("Minecraft ${mc}: ${name} did not run")
+                        def suite = new XmlSlurper().parse(file)
+                        if (suite.@failures.toInteger() + suite.@errors.toInteger() > 0) throw new GradleException("Minecraft ${mc}: ${name} failed")
+                        if (suite.@tests.toInteger() <= suite.@skipped.toInteger()) throw new GradleException("Minecraft ${mc}: ${name} ran no test")
+                        count += suite.@tests.toInteger()
+                        skipped += suite.@skipped.toInteger()
+                    }
+                    new File(output, 'test-libraries').text = (mockito.files + tools.files).join(',')
+                    logger.lifecycle("Minecraft ${mc}: ${count - skipped} tests passed in ${wanted.size()} classes, ${skipped} not for this system")
+                }
+            }
+            // The report has to be from this run, and has to know every source file that has code in it.
+            p.tasks.register('analysisCoverage') {
+                dependsOn 'analysisBytecode', 'analysisTests', 'jacocoTestReport'
+                doLast {
+                    def file = new File(output, 'jacoco.xml')
+                    if (!file.isFile() || file.length() == 0) throw new GradleException("Minecraft ${mc}: no coverage report")
+                    def parser = new XmlSlurper(false, false, true)
+                    parser.setFeature('http://apache.org/xml/features/nonvalidating/load-external-dtd', false)
+                    def report = parser.parse(file)
+                    def dumps = report.sessioninfo.collect { it.@dump.toLong() }
+                    if (!dumps || dumps.min() < started - 2000) throw new GradleException("Minecraft ${mc}: the coverage report is not from this run")
+                    def known = report.package.collectMany { pack -> pack.sourcefile.collect { "${pack.@name}/${it.@name}".toString() } } as Set
+                    def compiled = p.fileTree(new File(output, 'main')).matching { include '**/*.class'; exclude '**/*$*' }
+                            .collect { new File(output, 'main').toPath().relativize(it.toPath()).toString().replace('\\', '/') - '.class' + '.java' }
+                    def missing = compiled - known
+                    if (!compiled || missing) throw new GradleException("Minecraft ${mc}: not in the coverage report: ${missing}")
+                    def lines = report.counter.find { it.@type == 'LINE' }
+                    if (!lines || lines.@covered.toInteger() == 0) throw new GradleException("Minecraft ${mc}: the coverage report is empty")
+                    logger.lifecycle("Minecraft ${mc}: the tests reach ${lines.@covered} of ${lines.@covered.toInteger() + lines.@missed.toInteger()} lines of code")
+                }
             }
         }
     }

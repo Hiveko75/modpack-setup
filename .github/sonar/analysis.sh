@@ -18,6 +18,7 @@ $name.sonar.java.source=$java
 $name.sonar.java.jdkHome=${!home}
 $name.sonar.java.binaries=$build/main
 $name.sonar.java.libraries=$(cat "$build/libraries")
+$name.sonar.coverage.jacoco.xmlReportPaths=$build/jacoco.xml
 EOF
 }
 
@@ -26,13 +27,17 @@ configure() {
     local -a modules=()
     for mc in "${targets[@]}"; do
         echo "::group::Minecraft $mc"
-        local -a args=(-I "$PWD/.github/sonar/bytecode.gradle" "-PanalysisTarget=$mc" analysisBytecode)
+        # Only results of this run count. analysisCoverage runs the tests, and fails without a complete result of every one.
+        rm -rf "${output:?}/$mc"
+        local -a args=(-I "$PWD/.github/sonar/bytecode.gradle" "-PanalysisTarget=$mc" analysisBytecode analysisCoverage)
         if [[ $mc == 1.* ]]; then
             ./gradlew -p "mc$mc" "${args[@]}"
         else
             bash .github/mc-gradle.sh "$mc" "-Pmc=$mc" "${args[@]}"
         fi
-        [[ -s "$output/$mc/libraries" ]]
+        for file in libraries test-libraries jacoco.xml; do
+            [[ -s "$output/$mc/$file" ]] || { echo "Missing $file for $mc"; exit 1; }
+        done
         for folder in src/main platform/mc26 "platform/mc$mc"; do
             local -a sources=()
             mapfile -t sources < <(git ls-files "$folder/java/*.java")
@@ -51,6 +56,11 @@ configure() {
         echo "sonar.sources=.github"
         echo "sonar.java.source=25"
         echo "sonar.java.binaries=$output/26.4/main"
+        # The tests are the same for every version, so they are indexed once too.
+        echo "sonar.tests=tests/java"
+        echo "sonar.java.jdkHome=$JAVA_HOME_25_X64"
+        echo "sonar.java.test.binaries=$output/26.4/test,$output/26.4/main"
+        echo "sonar.java.test.libraries=$(cat "$output/26.4/libraries"),$(cat "$output/26.4/test-libraries")"
         # Index each shared file once. 26.3 consumes mc26 without the 26.4 rewrites.
         module common src/main 26.4
         module shared platform/mc26 26.3
@@ -82,12 +92,14 @@ verify() {
         sleep 5
     done
     jq -e --arg old "$previous" --arg sha "$GITHUB_SHA" '.key != $old and .revision == $sha' <<< "$analysis"
-    git ls-files '*.java' | LC_ALL=C sort > "$output/tracked"
-    [[ -s "$output/tracked" ]]
+    # The tests have to be known as tests, and nothing else.
+    git ls-files '*.java' | sed -E 's|^tests/java/|UTS &|; t; s|^|FIL |' | LC_ALL=C sort > "$output/tracked"
+    grep -q '^UTS ' "$output/tracked"
+    grep -q '^FIL ' "$output/tracked"
     : > "$output/indexed"
     for ((page=1; ; page++)); do
-        result=$(api "components/tree?component=$project&branch=main&qualifiers=FIL&ps=500&p=$page")
-        jq -r '.components[] | select(.language == "java") | .path' <<< "$result" >> "$output/indexed"
+        result=$(api "components/tree?component=$project&branch=main&qualifiers=FIL,UTS&ps=500&p=$page")
+        jq -r '.components[] | select(.language == "java") | "\(.qualifier) \(.path)"' <<< "$result" >> "$output/indexed"
         (( page * 500 < $(jq -er '.paging.total' <<< "$result") )) || break
     done
     [[ $(latest | jq -er '.key') == $(jq -er '.key' <<< "$analysis") ]] || exit 1
