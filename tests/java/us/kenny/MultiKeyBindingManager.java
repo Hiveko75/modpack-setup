@@ -13,7 +13,7 @@ public final class MultiKeyBindingManager {
 
     /** The extra keys of each action from now on. */
     public static void use(Map<String, List<MultiKeyBinding>> all) {
-        bindings = all;
+        bindings = Map.copyOf(all);
     }
 
     public static Collection<MultiKeyBinding> getKeyBindings(String action) {

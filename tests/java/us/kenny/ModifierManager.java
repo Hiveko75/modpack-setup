@@ -12,7 +12,7 @@ public final class ModifierManager {
 
     /** The modifiers of each action from now on; null stands for a version that cannot name them. */
     public static void use(Map<String, List<InputConstants.Key>> all) {
-        modifiers = all;
+        modifiers = all == null ? null : Map.copyOf(all);
     }
 
     public static Map<String, List<InputConstants.Key>> getAllModifiers() {

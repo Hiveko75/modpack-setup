@@ -4,7 +4,9 @@ package com.moulberry.axiom;
 public final class Axiom {
     /** Set before this class is loaded: Axiom is there, but has not read its settings yet. */
     public static final String STARTING = "modpack-setup.test.axiom-starting";
-    public static final Configuration configuration = Boolean.getBoolean(STARTING) ? null : new Configuration();
+    private static final Configuration SETTINGS = Boolean.getBoolean(STARTING) ? null : new Configuration();
+    /** The mod looks this field up by its name, and what is in it by the object's own class. */
+    public static final Object configuration = SETTINGS;
 
     private Axiom() {}
 
@@ -18,16 +20,16 @@ public final class Axiom {
 
     /** Axiom is running and has this folder in its settings. */
     public static void running(String folder) {
-        configuration.blueprint = new Blueprint();
-        configuration.blueprint.customPath = folder;
+        SETTINGS.blueprint = new Blueprint();
+        SETTINGS.blueprint.customPath = folder;
     }
 
     /** Axiom has no such settings, as in another version. */
     public static void different() {
-        configuration.blueprint = null;
+        SETTINGS.blueprint = null;
     }
 
     public static String folder() {
-        return configuration.blueprint.customPath;
+        return SETTINGS.blueprint.customPath;
     }
 }
